@@ -4552,9 +4552,17 @@ const DOCTORS = [
   { name: 'Dr Soumya Ambli' },
   { name: 'Dr Sarina K' },
   { name: 'Dr Shreya Mani' },
-  { name: 'Dr Pratyusha S' },
-  { name: 'Dr Arbina Shaikh' }
+  { name: 'Dr Arbina Shaikh' },
+  { name: 'Dr Madhura M' },                    // v6.3: joined Oct 2026
+  // v6.3: Former staff — kept so their historical cases stay in dashboards,
+  // filters and reports, but hidden from the login screen and new-entry dropdowns.
+  { name: 'Dr Pratyusha S', active: false }
 ];
+
+// v6.3: Only active staff can log in or be picked for new entries.
+const ACTIVE_DOCTORS = DOCTORS.filter(d => d.active !== false);
+function isActiveDoctor(name) { return ACTIVE_DOCTORS.some(d => d.name === name); }
+function doctorFilterLabel(d) { return d.name + (d.active === false ? ' (former)' : ''); }
 
 // v6.1: Defensive name normalisation for legacy misspellings.
 // This is a safety net — if any old case in the sheet was saved with a
@@ -4964,7 +4972,7 @@ let connectionOk = false;
    ============================================================ */
 function populateDoctorSelect() {
   const sel = document.getElementById('doctorSelect');
-  DOCTORS.forEach(d => {
+  ACTIVE_DOCTORS.forEach(d => {
     const opt = document.createElement('option');
     opt.value = d.name;
     opt.textContent = d.name + (d.role === 'HOD' ? '  (HOD)' : '');
@@ -5038,7 +5046,8 @@ function login() {
   const sel = document.getElementById('doctorSelect');
   const name = sel.value;
   if (!name) { alert('Please select your name'); return; }
-  const doc = DOCTORS.find(d => d.name === name);
+  const doc = ACTIVE_DOCTORS.find(d => d.name === name);
+  if (!doc) { alert('This name is no longer active in the registry'); return; }
   currentUser = { name: doc.name, role: doc.role || 'doctor' };
   sessionStorage.setItem('currentUser', JSON.stringify(currentUser));
   showApp();
@@ -5355,7 +5364,7 @@ function initForm() {
   // v3: populate Second Anaesthetist dropdown
   const secondSel = document.getElementById('f_second_anaesth');
   if (secondSel) {
-    DOCTORS.forEach(d => {
+    ACTIVE_DOCTORS.forEach(d => {
       const o = document.createElement('option');
       o.value = d.name;
       o.textContent = d.name;
@@ -6648,7 +6657,7 @@ async function renderOnCallDashboard() {
   if (doctorSel.options.length <= 1) {
     DOCTORS.forEach(d => {
       const o = document.createElement('option');
-      o.value = d.name; o.textContent = d.name;
+      o.value = d.name; o.textContent = doctorFilterLabel(d);
       doctorSel.appendChild(o);
     });
   }
@@ -8208,7 +8217,7 @@ function refreshSpecialtyFilter() {
 function initDashboardFilters() {
   const doctorSel = document.getElementById('flt_doctor');
   DOCTORS.forEach(d => {
-    const o = document.createElement('option'); o.value = d.name; o.textContent = d.name; doctorSel.appendChild(o);
+    const o = document.createElement('option'); o.value = d.name; o.textContent = doctorFilterLabel(d); doctorSel.appendChild(o);
   });
 
   // v2: Preset specialties grouped. Actual data may have additional "Other"
@@ -9121,7 +9130,8 @@ function monthlyWorkloadReport() {
   const monthCases = filteredCases.filter(c => String(c.date || '').startsWith(curMonth));
 
   const byDoc = {};
-  DOCTORS.forEach(d => {
+  // v6.3: seed active staff only; former staff still appear if they have cases this month
+  ACTIVE_DOCTORS.forEach(d => {
     byDoc[d.name] = { cases: 0, minutes: 0, blocks: 0, lines: 0, special: 0, complications: 0 };
   });
   monthCases.forEach(c => {
@@ -9284,7 +9294,13 @@ document.addEventListener('DOMContentLoaded', async () => {
   if (saved) {
     try {
       currentUser = JSON.parse(saved);
-      showApp();
+      // v6.3: a session left open by a former staff member is closed on reload
+      if (!currentUser || !isActiveDoctor(currentUser.name)) {
+        sessionStorage.removeItem('currentUser');
+        currentUser = null;
+      } else {
+        showApp();
+      }
     } catch {}
   }
 });
