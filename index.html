@@ -2921,6 +2921,18 @@ table.data-table {
 .hba1c-hint.high { color: #B26A00; font-weight: 600; }
 .hba1c-hint.bad { color: var(--danger); font-weight: 600; }
 
+/* v9.1: pre-op Hb — a value or "Not done" is required */
+.hb-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.hb-row .input { max-width: 120px; }
+.hb-unit { font-weight: 700; color: var(--teal-dark); }
+.hb-or { font-size: 12px; color: var(--text-muted); }
+.hb-nd { padding: 12px 18px; border-radius: var(--radius-sm); border: 1.5px solid var(--border); background: #fff;
+  color: var(--text); font-weight: 600; font-size: 14px; cursor: pointer; }
+.hb-nd.on { background: var(--navy); border-color: var(--navy); color: #fff; }
+.hb-msg { font-size: 12px; font-weight: 600; color: var(--danger); margin-top: 6px; }
+.hb-msg:empty { display: none; }
+#hbField.hb-missing { outline: 2px solid var(--danger); outline-offset: 6px; border-radius: var(--radius-sm); }
+
 /* v9: blood-products toggle in Section D */
 .v9-toggle { display: inline-flex; align-items: center; gap: 6px; margin-top: 14px; padding: 8px 14px; border-radius: 999px;
   border: 1.5px dashed #AD1457; background: #fff; color: #AD1457; font-weight: 600; font-size: 13px; cursor: pointer; }
@@ -2972,7 +2984,7 @@ table.data-table {
     <div class="login-logo">⚕</div>
     <div class="login-hospital">KIMS Hospital · Mahadevapura</div>
     <h1>Anaesthesia Department</h1>
-    <p class="sub">Case Registry &amp; Statistics <span style="opacity:0.6;">· v9</span></p>
+    <p class="sub">Case Registry &amp; Statistics <span style="opacity:0.6;">· v9.1</span></p>
     <label for="doctorSelect">Select your name</label>
     <select id="doctorSelect">
       <option value="">-- Choose doctor --</option>
@@ -2993,7 +3005,7 @@ table.data-table {
         <span class="nav-brand-icon">⚕</span>
         <div class="nav-brand-text">
           <span class="nav-brand-hospital">KIMS Mahadevapura</span>
-          <span class="nav-brand-name">Anaesthesia Registry <span style="opacity:0.55;font-weight:400;">v9</span></span>
+          <span class="nav-brand-name">Anaesthesia Registry <span style="opacity:0.55;font-weight:400;">v9.1</span></span>
         </div>
       </div>
       <button class="nav-btn" data-view="entry">✎ <span class="lbl-long">OT Case</span></button>
@@ -3242,6 +3254,18 @@ table.data-table {
                        placeholder="Anything not listed — specify"
                        maxlength="200" style="margin-top:10px;" />
               </div>
+            </div>
+
+            <!-- v9.1: Pre-op Hb — value or "Not done", one of the two is required -->
+            <div class="field" id="hbField">
+              <label class="field-label" for="f_preop_hb">Pre-op Hb <span class="req">*</span> <span class="opt">(latest value before surgery)</span></label>
+              <div class="hb-row">
+                <input type="number" class="input" id="f_preop_hb" min="2" max="25" step="0.1" placeholder="e.g. 12.4" inputmode="decimal" />
+                <span class="hb-unit">g/dL</span>
+                <span class="hb-or">or</span>
+                <button type="button" class="hb-nd" id="hbNotDoneBtn" aria-pressed="false">Not done</button>
+              </div>
+              <div class="hb-msg" id="hbMsg" role="alert"></div>
             </div>
 
             <div class="field">
@@ -6020,13 +6044,18 @@ async function submitCase(e) {
   if (!ee) missing.push('Elective/Emergency');
   if (!atype) missing.push('Anaesthesia Type');
   if (durationMin <= 0) missing.push('Duration');
+  // v9.1: pre-op Hb — a value or "Not done"
+  const hb = hbCollect();
+  if (hb.missing) missing.push('Pre-op Hb (value or Not done)');
 
   if (missing.length) {
     showToast('Missing: ' + missing.join(', '), true);
     const basics = document.querySelector('[data-section="basics"]');
     if (!basics.classList.contains('open')) basics.querySelector('.accordion-head').click();
+    if (hb.missing) hbShowProblem('Enter the Hb, or tap Not done', missing.length === 1);
     return;
   }
+  if (hb.error) { showToast(hb.error, true); hbShowProblem(hb.error, true); return; }
 
   const addons = Array.from(document.querySelectorAll('[data-addon]:checked')).map(c => c.getAttribute('data-addon'));
   const airway = Array.from(document.querySelectorAll('[data-cat="airway"]:checked')).map(c => c.value);
@@ -6217,6 +6246,8 @@ async function submitCase(e) {
     exPremature: v9.exPremature, pcaWeeks: v9.pcaWeeks, hba1c: v9.hba1c,
     transfusionProducts: v9.transfusionProducts, transfusionUnits: v9.transfusionUnits,
     clavienDindo: v9.clavienDindo, complicationSeverity: v9.complicationSeverity,
+    // v9.1: pre-op Hb (g/dL) or "Not done"
+    preOpHb: hb.value, preOpHbNotDone: hb.notDone ? 'Yes' : '',
     // v6 categorised complications + critical incidents
     anaesComplications, surgicalComplications,
     hypotensionCause, hypotensionSeverity, hypotensionResolution,
@@ -6225,7 +6256,7 @@ async function submitCase(e) {
     drugErrorHarm, drugErrorReported, drugErrorNarrative,
     // v7 quality indicators
     qualityFlags, qualityFlagCount: qualityFlags.length, reflectiveNote,
-    registryVersion: 'v9',
+    registryVersion: 'v9.1',
     createdAt: new Date().toISOString()
   };
 
@@ -8578,7 +8609,9 @@ function exportCsv() {
     'AnaesComplications','SurgicalComplications','HypotensionSeverity','HypotensionCause','HypotensionResolution',
     'DifficultAirway','DifficultAirwayType','DrugError','DrugErrorType','DrugErrorClass','DrugErrorHarm','DrugErrorReported',
     'TransfusionProducts','TransfusionUnits','ClavienDindo','ComplicationSeverity','PostopDisposition',
-    ...KT_CSV_HEADERS
+    ...KT_CSV_HEADERS,
+    // v9.1 — appended last
+    'PreOpHb','PreOpHbNotDone'
   ];
   const fmtJson = (obj) => obj ? Object.entries(obj).filter(([,v]) => v != null && v !== '').map(([k,v]) => k + ':' + v).join('; ') : '';
   const rows = filteredCases.map(c => [
@@ -8614,7 +8647,8 @@ function exportCsv() {
     v9Truthy(c.drugErrorOccurred) ? 'Yes' : '', c.drugErrorType || '', c.drugErrorClass || '', c.drugErrorHarm || '', c.drugErrorReported || '',
     v9Arr(c.transfusionProducts).join('; '), c.transfusionUnits == null ? '' : c.transfusionUnits,
     c.clavienDindo || '', c.complicationSeverity || '', c.postopDispo || '',
-    ...ktCsvValues(c)
+    ...ktCsvValues(c),
+    c.preOpHb == null ? '' : c.preOpHb, c.preOpHbNotDone || ''
   ]);
 
   const esc = v => {
@@ -10113,6 +10147,7 @@ function initV9Form() {
   if (noCmb) noCmb.addEventListener('click', () => setTimeout(v9SyncHba1c, 0));
   const hb = document.getElementById('f_hba1c');
   if (hb) hb.addEventListener('input', v9RenderHba1cHint);
+  initHb();   // v9.1
 
   // Complications → blood products / Clavien–Dindo / overall severity
   ['grp-comp-anaes', 'grp-comp-surg'].forEach(id => {
@@ -10199,6 +10234,71 @@ function v9RenderHba1cHint() {
   el.className = 'hba1c-hint' + (v >= 8.5 ? ' high' : '');
 }
 
+/* ---------- v9.1: pre-op Hb (value or "Not done") ---------- */
+const HB_MIN = 2, HB_MAX = 25;   // g/dL
+function hbSetNotDone(on) {
+  const b = document.getElementById('hbNotDoneBtn');
+  b.classList.toggle('on', on);
+  b.setAttribute('aria-pressed', on ? 'true' : 'false');
+}
+function hbClearProblem() {
+  document.getElementById('hbMsg').textContent = '';
+  document.getElementById('hbField').classList.remove('hb-missing');
+}
+function hbShowProblem(msg, scroll) {
+  const f = document.getElementById('hbField');
+  document.getElementById('hbMsg').textContent = msg;
+  f.classList.add('hb-missing');
+  if (scroll) {
+    const sec = f.closest('.accordion');
+    if (sec && !sec.classList.contains('open')) sec.querySelector('.accordion-head').click();
+    setTimeout(() => f.scrollIntoView({ behavior: 'smooth', block: 'center' }), 60);
+  }
+}
+function hbRangeError(v) {
+  if (v >= HB_MIN && v <= HB_MAX) return '';
+  return 'Pre-op Hb should be in g/dL, between ' + HB_MIN + ' and ' + HB_MAX + (v > HB_MAX ? ' (not g/L)' : '') + ' — please check.';
+}
+function hbCollect() {
+  const el = document.getElementById('f_preop_hb');
+  const notDone = document.getElementById('hbNotDoneBtn').classList.contains('on');
+  if (notDone) return { value: null, notDone: true };
+  const v = parseFloat(el.value);
+  if (el.value === '' || isNaN(v)) return { value: null, notDone: false, missing: true };
+  const error = hbRangeError(v);
+  if (error) return { value: null, notDone: false, error };
+  return { value: Math.round(v * 10) / 10, notDone: false };
+}
+function hbReset() {
+  document.getElementById('f_preop_hb').value = '';
+  hbSetNotDone(false);
+  hbClearProblem();
+}
+function initHb() {
+  const a = document.getElementById('f_preop_hb');
+  const f = document.getElementById('kt_preHb');   // Section F copy — typed once, shown in both
+  a.addEventListener('input', () => {
+    if (a.value !== '') hbSetNotDone(false);
+    if (f) f.value = a.value;
+    hbClearProblem();
+    // Warn while typing (e.g. 124 = g/L). Not on blur: the message would move the
+    // page under the finger and the tap on SAVE CASE would be lost.
+    const v = parseFloat(a.value);
+    if (v > HB_MAX) hbShowProblem(hbRangeError(v), false);
+  });
+  if (f) f.addEventListener('input', () => {
+    a.value = f.value;
+    if (f.value !== '') hbSetNotDone(false);
+    hbClearProblem();
+  });
+  document.getElementById('hbNotDoneBtn').addEventListener('click', () => {
+    const on = !document.getElementById('hbNotDoneBtn').classList.contains('on');
+    hbSetNotDone(on);
+    if (on) { a.value = ''; if (f) f.value = ''; }
+    hbClearProblem();
+  });
+}
+
 function v9SyncComplicationFields() {
   const anaes = v9Checked('comp_a');
   const surg = v9Checked('comp_s');
@@ -10269,6 +10369,7 @@ function v9ResetExtras() {
   document.querySelectorAll('[data-dual], [data-cat="organ"], [data-cat="transfusion"], #f_ex_premature').forEach(cb => cb.checked = false);
   const bb = document.getElementById('bloodToggleBtn'); if (bb) bb.classList.remove('on');
   v9RenderHba1cHint();
+  hbReset();   // v9.1
 }
 
 /* ============================================================
@@ -10331,6 +10432,10 @@ function v9Canonicalise(c) {
     }
   }
   const k = ktCanonicalise(out);
+  // v9.1: one pre-op Hb per case — earlier transplant rows hold it in Section F
+  const hbA = v9Num(c.preOpHb);
+  k.preOpHb = hbA != null ? hbA : v9Num(k.ktPreopHb);
+  k.preOpHbNotDone = v9Truthy(c.preOpHbNotDone) && k.preOpHb == null ? 'Yes' : '';
   if (!k.caseCategory) k.caseCategory = 'Standard';
   return k;
 }
@@ -10355,6 +10460,8 @@ function v9DetailRows(c) {
   if (sd.itFentanylMcg != null) it.push('fentanyl ' + sd.itFentanylMcg + ' mcg');
   if (it.length) rows.push(['Intrathecal opioids', escapeHtml(it.join('  ·  '))]);
   if (c.exPremature === 'Yes') rows.push(['Ex-premature', 'Yes' + (c.pcaWeeks != null ? ' · PCA ' + escapeHtml(c.pcaWeeks) + ' weeks' : '')]);
+  if (c.preOpHb != null) rows.push(['Pre-op Hb', `<strong>${escapeHtml(Number(c.preOpHb).toFixed(1))}</strong> g/dL`]);
+  else if (c.preOpHbNotDone === 'Yes') rows.push(['Pre-op Hb', 'Not done']);
   if (c.hba1c != null) {
     const hi = c.hba1c >= 8.5;
     rows.push(['HbA1c', `<strong style="color:${hi ? '#C62828' : 'var(--text)'};">${escapeHtml(c.hba1c)}%</strong> <span style="color:var(--text-muted);font-size:12px;">(${hba1cMmolMol(c.hba1c)} mmol/mol)</span>`]);
