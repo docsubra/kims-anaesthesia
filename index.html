@@ -152,6 +152,19 @@ input, select, textarea { font-family: inherit; font-size: 15px; color: var(--te
   font-weight: 500;
 }
 .login-card select:focus { border-color: var(--teal); }
+.login-card input.pin { width: 100%; padding: 13px 16px; border: 1.5px solid var(--border); border-radius: var(--radius); margin-bottom: 14px; font-size: 22px; letter-spacing: 8px; text-align: center; background: #fff; }
+.login-card input.pin:focus { border-color: var(--teal); outline: 2px solid rgba(0,137,123,0.25); }
+.login-card .keep { display: flex; gap: 10px; align-items: flex-start; text-transform: none; letter-spacing: 0; font-size: 13.5px; margin-bottom: 14px; cursor: pointer; }
+.login-card .keep input { width: 20px; height: 20px; flex: none; margin-top: 1px; }
+.login-msg { font-size: 13.5px; line-height: 1.4; color: var(--danger); margin-bottom: 12px; }
+.login-msg.info { color: var(--text); }
+.login-msg:empty { display: none; }
+.login-hint { font-size: 12.5px; color: var(--text-muted); margin-top: 14px; text-align: center; }
+.acc-box { background: #fff; border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; margin-top: 22px; }
+.acc-box h3 { font-size: 14.5px; color: var(--navy); margin-bottom: 8px; }
+.acc-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 0; border-top: 1px solid var(--border); font-size: 13.5px; }
+.acc-row small { display: block; color: var(--text-muted); }
+.acc-code { font: 700 20px 'DM Mono', monospace; letter-spacing: 3px; color: var(--navy); }
 .login-btn {
   width: 100%;
   padding: 14px;
@@ -3011,6 +3024,61 @@ table.data-table {
   font: 600 12px 'DM Sans', sans-serif; cursor: pointer; }
 @media print { .dash-jump, .chart-more, .d2-chev { display: none !important; } .d2-head { break-after: avoid; } }
 .chart-note { font-size: 11.5px; color: var(--text-muted); margin-top: 6px; min-height: 14px; }
+
+/* v9.3: personal mini dashboard (My Cases page) */
+.md-periods { display: flex; gap: 6px; margin-bottom: 12px; }
+.md-periods button { flex: 1; max-width: 150px; min-height: 40px; border-radius: 999px; border: 1px solid var(--border); background: #fff; color: var(--navy);
+  font: 600 13px 'DM Sans', sans-serif; cursor: pointer; }
+.md-periods button[aria-pressed="true"] { background: var(--navy); border-color: var(--navy); color: #fff; }
+.md-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 12px; }
+@media (min-width: 700px) { .md-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.md-tiles .stat-sub { font-size: 12px; color: var(--text-muted); margin-top: 3px; }
+.md-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; margin-bottom: 22px; }
+@media (min-width: 800px) { .md-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.md-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; }
+.md-card h3 { font-size: 14.5px; font-weight: 700; color: var(--navy); margin-bottom: 2px; }
+.md-note { font-size: 12px; color: var(--text-muted); margin-bottom: 10px; }
+.md-row { margin-top: 9px; font-size: 13px; color: var(--text); }
+.md-top { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 4px; }
+.md-top b { white-space: nowrap; }
+.md-bar { position: relative; height: 9px; border-radius: 5px; background: #E6ECF2; }
+.md-bar i { display: block; height: 100%; border-radius: 5px; background: var(--teal); }
+.md-bar u { position: absolute; top: -3px; width: 3px; height: 15px; margin-left: -1px; border-radius: 2px; background: var(--navy); }
+.md-dept { font-size: 12px; color: var(--text-muted); margin-top: 3px; }
+.md-months { display: flex; align-items: flex-end; gap: 8px; }
+.md-months div { flex: 1; min-width: 0; text-align: center; font-size: 11.5px; color: var(--text-muted); }
+.md-months b { display: block; color: var(--text); font-size: 13px; }
+.md-months i { display: block; max-width: 46px; margin: 3px auto 5px; border-radius: 4px 4px 0 0; background: var(--teal); }
+.md-sub { margin-top: 14px; font-size: 12.5px; font-weight: 700; color: var(--text-muted); }
+/* v9.4: colour */
+.md-hero { background: linear-gradient(120deg, #0A2342 0%, #1E5A9F 55%, #00897B 100%); color: #fff; border-radius: var(--radius-lg); padding: 20px 18px; margin-bottom: 14px; box-shadow: var(--shadow); }
+.md-hero h1 { font-size: 21px; font-weight: 700; line-height: 1.25; }
+.md-hero p { font-size: 13.5px; margin-top: 5px; color: rgba(255,255,255,0.92); }
+.md-tiles .stat-card { border: 0; color: #fff; box-shadow: var(--shadow); }
+.md-tiles .stat-card::before { display: none; }
+.md-tiles .stat-card .stat-label, .md-tiles .stat-card .stat-value { color: #fff; }
+.md-tiles .stat-card .stat-sub { color: rgba(255,255,255,0.94); }
+.md-tiles .stat-card .md-ico { position: absolute; right: 10px; top: 8px; font-size: 20px; }
+.md-tiles .stat-card:nth-child(1) { background: linear-gradient(135deg, #1565C0, #0D47A1); }
+.md-tiles .stat-card:nth-child(2) { background: linear-gradient(135deg, #00796B, #00564D); }
+.md-tiles .stat-card:nth-child(3) { background: linear-gradient(135deg, #C62828, #9B1C1C); }
+.md-tiles .stat-card:nth-child(4) { background: linear-gradient(135deg, #7B1FA2, #4A148C); }
+.md-tiles .stat-card:nth-child(5) { background: linear-gradient(135deg, #B45309, #8A3D06); }
+.md-tiles .stat-card:nth-child(6) { background: linear-gradient(135deg, #AD1457, #7D0E3F); }
+.md-card { border-top: 4px solid var(--mc, var(--teal)); box-shadow: var(--shadow-sm); }
+.md-card .md-bar i, .md-card .md-months i { background: var(--mc, var(--teal)); }
+.md-sec { display: flex; align-items: center; gap: 8px; font-size: 17px; font-weight: 700; color: var(--navy); margin: 4px 0 3px; }
+.md-dep { background: linear-gradient(135deg, #E3F2FD 0%, #E0F2F1 100%); border: 1px solid #C5DDEB; border-radius: var(--radius-lg); padding: 16px; margin-bottom: 22px; }
+.md-dep .md-note { color: #44566C; }
+.md-figs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+@media (min-width: 700px) { .md-figs { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+.md-figs div { background: #fff; border-radius: var(--radius); padding: 10px 6px; text-align: center; font-size: 11.5px; line-height: 1.25; color: var(--text-muted); }
+.md-figs b { display: block; font-size: 19px; color: var(--navy); margin-bottom: 2px; }
+.md-strip { display: flex; gap: 2px; height: 18px; border-radius: 9px; overflow: hidden; margin-top: 8px; }
+.md-key { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 8px; font-size: 12.5px; color: var(--text); }
+.md-key i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; }
+@media (min-width: 1000px) { .md-three { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.md-list-title { font-size: 17px; font-weight: 700; color: var(--navy); margin-bottom: 10px; }
 </style>
 </head>
 <body>
@@ -3023,12 +3091,26 @@ table.data-table {
     <div class="login-logo">⚕</div>
     <div class="login-hospital">KIMS Hospital · Mahadevapura</div>
     <h1>Anaesthesia Department</h1>
-    <p class="sub">Case Registry &amp; Statistics <span style="opacity:0.6;">· v9.2</span></p>
+    <p class="sub">Case Registry &amp; Statistics <span style="opacity:0.6;">· v9.5</span></p>
     <label for="doctorSelect">Select your name</label>
     <select id="doctorSelect">
       <option value="">-- Choose doctor --</option>
     </select>
+    <!-- v9.5: PIN sign-in. The second step appears after a starter code, or for "Change my PIN" -->
+    <div id="pinStep">
+      <label for="pinInput" id="pinLabel">PIN or starter code</label>
+      <input class="pin" id="pinInput" type="password" inputmode="numeric" maxlength="6" autocomplete="current-password">
+    </div>
+    <div id="newPinStep" class="hidden">
+      <label for="newPin1">Choose a 6-digit PIN</label>
+      <input class="pin" id="newPin1" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password">
+      <label for="newPin2">Type it again</label>
+      <input class="pin" id="newPin2" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password">
+    </div>
+    <label class="keep"><input type="checkbox" id="keepMe"><span>Keep me signed in for 30 days. Only on your own phone, not on a theatre computer.</span></label>
+    <div class="login-msg" id="loginMsg" role="alert"></div>
     <button class="login-btn" id="loginBtn">Continue &rarr;</button>
+    <div class="login-hint">First time, or forgotten your PIN? Ask Dr Mahankali, Dr Amjad or Dr Manjunath for a starter code.</div>
     <div class="connection-status checking" id="connStatus">Checking connection...</div>
   </div>
 </div>
@@ -3044,7 +3126,7 @@ table.data-table {
         <span class="nav-brand-icon">⚕</span>
         <div class="nav-brand-text">
           <span class="nav-brand-hospital">KIMS Mahadevapura</span>
-          <span class="nav-brand-name">Anaesthesia Registry <span style="opacity:0.55;font-weight:400;">v9.2</span></span>
+          <span class="nav-brand-name">Anaesthesia Registry <span style="opacity:0.55;font-weight:400;">v9.5</span></span>
         </div>
       </div>
       <button class="nav-btn" data-view="entry">✎ <span class="lbl-long">OT Case</span></button>
@@ -4524,8 +4606,8 @@ table.data-table {
   </main>
 
   <main class="page hidden" id="view-mycases">
-    <h1 class="page-title">My Cases &amp; Outside OT Logs</h1>
-    <p class="page-sub">Your recent entries.</p>
+    <div id="myDash"></div><!-- v9.3: built by D2.mine() -->
+    <h2 class="md-list-title">My entries</h2>
 
     <!-- Tab toggle within My Cases view -->
     <div style="display:flex; gap:8px; margin-bottom:16px;">
@@ -4535,6 +4617,7 @@ table.data-table {
 
     <div id="myCasesList"></div>
     <div id="myOncallList" class="hidden"></div>
+    <div id="accountBox"></div><!-- v9.5 -->
   </main>
 
   <!-- ============ v9: GRAFT FOLLOW-UP VIEW (mirrors Ecity v4.7; uses the TransplantFollowup tab) ============ -->
@@ -5210,24 +5293,31 @@ const isConfigured = () => API_URL && API_URL.trim().length > 0 && API_URL.inclu
 
 async function apiPost(payload) {
   // Apps Script web apps: use text/plain to avoid CORS preflight
+  // v9.5: every request carries the sign-in
+  const token = currentUser && currentUser.token;
   const res = await fetch(API_URL, {
     method: 'POST',
     mode: 'cors',
     redirect: 'follow',
     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-    body: JSON.stringify(payload)
+    body: JSON.stringify(token && !payload.token ? { ...payload, token } : payload)
   });
   if (!res.ok) throw new Error('HTTP ' + res.status);
   const data = await res.json();
-  if (!data.ok) throw new Error(data.error || 'Unknown server error');
+  if (!data.ok) {
+    if (data.auth && currentUser) authExpired();
+    throw new Error(data.error || 'Unknown server error');
+  }
   return data;
 }
 
+// v9.5: the server returns only what this person may see, plus department totals by month
+let deptSummary = null;
+const SUMMARY_KEY = 'kims_dept_summary';
 async function apiGetCases() {
-  const res = await fetch(API_URL, { method: 'GET', redirect: 'follow' });
-  if (!res.ok) throw new Error('HTTP ' + res.status);
-  const data = await res.json();
-  if (!data.ok) throw new Error(data.error || 'Server error');
+  const data = await apiPost({ action: 'list' });
+  deptSummary = data.summary || null;
+  try { localStorage.setItem(SUMMARY_KEY, JSON.stringify(deptSummary)); } catch {}
   return data.cases || [];
 }
 
@@ -5333,7 +5423,7 @@ async function checkConnection() {
     return;
   }
   try {
-    await apiGetCases();
+    await apiPost({ action: 'ping' });   // v9.5: a light check; no data is sent before sign-in
     status.className = 'connection-status connected';
     status.textContent = '✓ Connected to Google Sheets';
     connectionOk = true;
@@ -5374,6 +5464,7 @@ function showApp() {
     await loadAllOnCall();
     await loadGraftFu();      // v9: graft follow-up (TransplantFollowup tab)
     ktAfterCasesLoaded();     // v9: show Graft F/U tab when transplants exist
+    if (!document.getElementById('view-mycases').classList.contains('hidden')) renderMyCases();   // v9.3: opened before the data arrived
     await flushPendingQueue();
   })();
 }
@@ -5381,23 +5472,133 @@ function showApp() {
 // v9: kept as an alias — the Graft F/U tab follows the transplant cases
 function updateFollowupNavVisibility() { ktAfterCasesLoaded(); }
 
-function login() {
-  const sel = document.getElementById('doctorSelect');
-  const name = sel.value;
-  if (!name) { alert('Please select your name'); return; }
-  const doc = ACTIVE_DOCTORS.find(d => d.name === name);
-  if (!doc) { alert('This name is no longer active in the registry'); return; }
-  currentUser = { name: doc.name, role: doc.role || 'doctor' };
-  sessionStorage.setItem('currentUser', JSON.stringify(currentUser));
-  showApp();
+/* ---------- v9.5: PIN sign-in (checked by Auth.gs, never by this page) ---------- */
+let loginStep = 'pin';      // 'pin' → 'new' after a starter code or "Change my PIN"
+function loginMsg(text, info) {
+  const m = document.getElementById('loginMsg');
+  m.textContent = text || '';
+  m.classList.toggle('info', !!info);
+}
+function loginShowStep(step) {
+  loginStep = step;
+  document.getElementById('newPinStep').classList.toggle('hidden', step !== 'new');
+  document.getElementById('pinStep').classList.toggle('hidden', step === 'new');
+}
+// Copies of case data kept on this device. Entries still waiting to be sent are never touched.
+function clearCachedData() {
+  [LOCAL_KEY, 'kims_oncall_cache', KT_FU_CACHE_KEY, SUMMARY_KEY].forEach(k => { try { localStorage.removeItem(k); } catch {} });
+}
+const SESSION_KEY = 'kims_session';
+function readSession() {
+  for (const st of [sessionStorage, localStorage]) {
+    try {
+      const u = JSON.parse(st.getItem(SESSION_KEY) || 'null');
+      if (u && u.token && u.exp > Date.now() && isActiveDoctor(u.name)) return u;
+      st.removeItem(SESSION_KEY);
+    } catch {}
+  }
+  return null;
+}
+function clearSession() {
+  [sessionStorage, localStorage].forEach(st => { try { st.removeItem(SESSION_KEY); } catch {} });
+  sessionStorage.removeItem('currentUser');   // sign-ins from before v9.5
 }
 
-function logout() {
-  sessionStorage.removeItem('currentUser');
-  currentUser = null;
-  document.getElementById('loginScreen').classList.remove('hidden');
-  document.getElementById('app').classList.add('hidden');
-  document.getElementById('doctorSelect').value = '';
+async function login() {
+  const name = document.getElementById('doctorSelect').value;
+  if (!name) { loginMsg('Please select your name.'); return; }
+  if (!isActiveDoctor(name)) { loginMsg('This name is no longer active in the registry.'); return; }
+  const pin = document.getElementById('pinInput').value.trim();
+  const keep = document.getElementById('keepMe').checked;
+  if (!/^\d{6}$/.test(pin)) { loginMsg('Enter your 6-digit PIN or starter code.'); return; }
+  const req = { action: 'login', name, pin, remember: keep };
+  if (loginStep === 'new') {
+    const a = document.getElementById('newPin1').value.trim(), b = document.getElementById('newPin2').value.trim();
+    if (!/^\d{6}$/.test(a)) { loginMsg('The new PIN must be 6 digits.'); return; }
+    if (a !== b) { loginMsg('The two PINs do not match.'); return; }
+    req.action = 'setPin'; req.newPin = a;
+  }
+  const btn = document.getElementById('loginBtn');
+  btn.disabled = true; btn.textContent = 'Checking…'; loginMsg('');
+  try {
+    const d = await apiPost(req);
+    if (d.mustSetPin) {
+      loginShowStep('new');
+      loginMsg('Starter code accepted. Now choose your own PIN.', true);
+      document.getElementById('newPin1').focus();
+      return;
+    }
+    clearSession();
+    clearCachedData();
+    currentUser = { name: d.name, role: d.role, token: d.token, exp: d.exp };
+    (keep ? localStorage : sessionStorage).setItem(SESSION_KEY, JSON.stringify(currentUser));
+    ['pinInput', 'newPin1', 'newPin2'].forEach(id => { document.getElementById(id).value = ''; });
+    showApp();
+  } catch (err) {
+    loginMsg(/Unknown action/.test(err.message) ? 'The server has not been updated for PINs yet. Please tell Dr Mahankali.'
+      : /fetch|network|HTTP/i.test(err.message) ? 'Cannot reach the server. Check your internet connection and try again.' : err.message);
+  } finally {
+    btn.disabled = false; btn.innerHTML = 'Continue &rarr;';
+  }
+}
+
+async function logout() {
+  const token = currentUser && currentUser.token;
+  try { await Promise.race([apiPost({ action: 'logout', token }), new Promise(r => setTimeout(r, 2500))]); } catch {}
+  clearSession();
+  clearCachedData();
+  location.reload();   // leaves nothing of this person's on screen or in memory
+}
+
+// The server no longer accepts this sign-in. The delay lets a save finish moving its entry to the waiting list.
+let authExpiring = false;
+function authExpired() {
+  if (authExpiring) return;
+  authExpiring = true;
+  setTimeout(() => {
+    clearSession();
+    clearCachedData();
+    sessionStorage.setItem('kims_login_note', 'Your sign-in has ended. Please sign in again; anything you just saved will be sent then.');
+    location.reload();
+  }, 1200);
+}
+
+function changeMyPin() {
+  const name = currentUser.name;
+  sessionStorage.setItem('kims_change_pin', name);
+  logout();
+}
+
+/* ---------- v9.5: account box under My Cases ---------- */
+function renderAccount() {
+  const host = document.getElementById('accountBox');
+  if (!host || !currentUser || host.dataset.built) return;
+  host.dataset.built = '1';
+  host.innerHTML = `<section class="acc-box"><h3>🔒 My sign-in</h3>
+      <div class="acc-row"><span>${escapeHtml(currentUser.name)}<small>Signed in until ${escapeHtml(new Date(currentUser.exp).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }))}</small></span>
+      <button type="button" class="btn btn-ghost btn-sm" id="accChange">Change my PIN</button></div></section>
+    ${currentUser.role === 'HOD' ? '<section class="acc-box"><h3>👥 Team sign-ins (leads only)</h3><div id="accStaff"><button type="button" class="btn btn-ghost btn-sm" id="accLoad">Show the team</button></div></section>' : ''}`;
+  document.getElementById('accChange').addEventListener('click', changeMyPin);
+  const load = document.getElementById('accLoad');
+  if (load) load.addEventListener('click', loadStaff);
+}
+async function loadStaff() {
+  const box = document.getElementById('accStaff');
+  try {
+    const d = await apiPost({ action: 'staffList' });
+    box.innerHTML = d.staff.map(s => `<div class="acc-row"><span>${escapeHtml(s.name)}<small>${escapeHtml(s.state)}</small></span>
+      ${s.canReset ? `<button type="button" class="btn btn-ghost btn-sm" data-reset="${escapeAttr(s.name)}">New code</button>` : ''}</div>`).join('');
+    // Two taps, because a new code cancels the person's present PIN
+    box.querySelectorAll('[data-reset]').forEach(b => b.addEventListener('click', async () => {
+      if (!b.dataset.sure) { b.dataset.sure = '1'; b.textContent = 'Cancel old PIN?'; setTimeout(() => { if (b.isConnected && !b.disabled) { delete b.dataset.sure; b.textContent = 'New code'; } }, 5000); return; }
+      b.disabled = true;
+      try {
+        const r = await apiPost({ action: 'resetPin', name: b.dataset.reset });
+        b.outerHTML = `<span class="acc-code">${escapeHtml(r.code)}</span>`;
+        showToast('Send this code privately. It works for ' + r.days + ' days.');
+      } catch (err) { b.disabled = false; showToast(err.message, true); }
+    }));
+  } catch (err) { showToast(err.message, true); }
 }
 
 /* ============================================================
@@ -6232,7 +6433,7 @@ async function submitCase(e) {
     drugErrorHarm, drugErrorReported, drugErrorNarrative,
     // v7 quality indicators
     qualityFlags, qualityFlagCount: qualityFlags.length, reflectiveNote,
-    registryVersion: 'v9.2',
+    registryVersion: 'v9.5',
     createdAt: new Date().toISOString()
   };
 
@@ -6455,27 +6656,11 @@ async function loadAllCases() {
 
 // --- API for on-call ---
 async function apiAddOnCall(entry) {
-  const res = await fetch(API_URL, {
-    method: 'POST',
-    mode: 'cors',
-    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-    body: JSON.stringify({ action: 'addOnCall', entry })
-  });
-  const data = await res.json();
-  if (!data.ok) throw new Error(data.error || 'Server error');
-  return data.result;
+  return (await apiPost({ action: 'addOnCall', entry })).result;
 }
 
 async function apiListOnCall() {
-  const res = await fetch(API_URL, {
-    method: 'POST',
-    mode: 'cors',
-    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-    body: JSON.stringify({ action: 'listOnCall' })
-  });
-  const data = await res.json();
-  if (!data.ok) throw new Error(data.error || 'Server error');
-  return data.entries || [];
+  return (await apiPost({ action: 'listOnCall' })).entries || [];
 }
 
 // --- Initialize on-call form ---
@@ -7426,6 +7611,9 @@ function renderSecondAnaesthetistPanel() {
    MY CASES VIEW
    ============================================================ */
 function renderMyCases() {
+  D2.mine();   // v9.3: personal mini dashboard
+  renderAccount();   // v9.5
+  document.getElementById('myOncallCount').textContent = allOnCallEntries.filter(e => e.doctor === currentUser.name).length;
   const list = document.getElementById('myCasesList');
   const mine = allCases.filter(c => c.doctor === currentUser.name);
   document.getElementById('myCaseCount').textContent = mine.length;
@@ -10602,7 +10790,120 @@ const D2 = (() => {
     host.querySelectorAll('.chk-link').forEach(b => b.addEventListener('click', () => openCaseModal(b.dataset.id)));
   }
 
-  return { render, cards, completeness, checks, openAll, diffAirway, SECTIONS };
+  /* ---------- v9.3: personal mini dashboard (My Cases page) ----------
+     Counts every case where the person was first or second anaesthetist.
+     The department figure is all cases in the same period; no colleague is named.
+     Complications are deliberately not shown here. */
+  let minePeriod = '3m';
+  function mine() {
+    const host = document.getElementById('myDash');
+    if (!host || !currentUser) return;
+    const me = currentUser.name, ms = lastNMonths(3), today = iso(new Date());
+    const from = { '1m': ms[2].key, '3m': ms[0].key, all: '' }[minePeriod];
+    const inP = x => String(x.date || '') >= from;
+    const isMine = c => c.doctor === me || c.secondAnaesthetist === me;
+    const everMine = (allCases || []).filter(isMine), f = everMine.filter(inP);
+    // v9.5: department figures come as monthly totals, so colleagues' cases never reach this device
+    if (!deptSummary) { try { deptSummary = JSON.parse(localStorage.getItem(SUMMARY_KEY) || 'null'); } catch {} }
+    const dep = { n: 0, min: 0, emer: 0, calls: 0, robotic: 0, tech: {}, spec: {}, reg: [0, 0], tiva: [0, 0], bis: [0, 0] };
+    Object.entries(deptSummary || {}).filter(e => e[0] >= from).forEach(([, x]) => {
+      ['n', 'min', 'emer', 'calls', 'robotic'].forEach(k => { dep[k] += x[k]; });
+      ['tech', 'spec'].forEach(k => Object.entries(x[k]).forEach(([l, v]) => { dep[k][l] = (dep[k][l] || 0) + v; }));
+      ['reg', 'tiva', 'bis'].forEach(k => { dep[k][0] += x[k][0]; dep[k][1] += x[k][1]; });
+    });
+    const N = f.length, first = f.filter(c => c.doctor === me).length;
+    const emer = f.filter(c => c.electiveEmergency === 'Emergency').length;
+    const hrs = f.reduce((s, c) => s + (Number(c.durationMin) || 0), 0) / 60;
+    const calls = (allOnCallEntries || []).filter(e => e.doctor === me && inP(e));
+    const blocks = [].concat(...f.map(nerveBlocks));
+    const kids = f.filter(c => years(c) != null && years(c) < 12).length;
+
+    const tiles = [
+      ['Cases', num(N), num(first) + ' first · ' + num(N - first) + ' second'],
+      ['Theatre hours', num(Math.round(hrs)), 'total case duration'],
+      ['Emergencies', num(emer), N ? pc(emer, N) + '% of my cases' : ''],
+      ['Outside-OT calls', num(calls.length), num(calls.filter(e => e.urgency === 'Emergency').length) + ' emergency'],
+      ['Nerve blocks', num(blocks.length), 'in ' + num(f.filter(c => nerveBlocks(c).length).length) + ' cases'],
+      ['Children under 12', num(kids), 'cases']
+    ];
+
+    const icons = ['🩺', '⏱', '🚨', '☎', '🎯', '🧒'];
+
+    // Horizontal bars, share of my cases
+    const list = (entries, of) => entries.map(([l, v]) => `<div class="md-row"><div class="md-top"><span>${escapeHtml(SHORT[l] || l)}</span><b>${num(v)}</b></div>
+      <div class="md-bar"><i style="width:${of ? Math.min(100, v / of * 100) : 0}%"></i></div></div>`).join('');
+    const grp = c => isGa(c) ? 'GA (including GA + neuraxial)' : isNeuraxial(c) ? 'Spinal / epidural' : c.anaesthesiaType === 'Block' ? 'Nerve block' : c.anaesthesiaType === 'Sedation/MAC' ? 'Sedation / MAC' : 'Other';
+    const top = m => rank(m).slice(0, 5);
+    const card = (title, note, body, col) => `<section class="md-card" style="--mc:${col}"><h3>${title}</h3><div class="md-note">${note}</div>${body}</section>`;
+
+    // Me beside the department; percentages only from 5 cases up
+    const compare = [
+      ['Regional or neuraxial', 'cases', () => true, c => isNeuraxial(c) || nerveBlocks(c).length > 0 || c.anaesthesiaType === 'Block', dep.reg],
+      ['TIVA', 'GA cases with a technique', c => isGa(c) && !!gaTech(c), c => /TIVA/.test(gaTech(c)), dep.tiva],
+      ['BIS / Entropy', 'GA cases', isGa, hasDepth, dep.bis]
+    ].map(([label, base, den, hit, d]) => {
+      const a = f.filter(den), x = a.filter(hit).length, dp = pc(d[0], d[1]), ok = a.length >= 5, p = pc(x, a.length);
+      return `<div class="md-row"><div class="md-top"><span>${label}</span><b>${ok ? p + '%' : a.length ? num(x) + ' of ' + num(a.length) : '—'}</b></div>
+        ${ok ? `<div class="md-bar"><i style="width:${p}%"></i>${d[1] ? `<u style="left:${dp}%"></u>` : ''}</div>` : ''}
+        <div class="md-dept">${ok ? num(x) + ' of ' + num(a.length) + ' ' + base : a.length ? 'Too few for a percentage' : 'No ' + base + ' yet'}${d[1] ? ' · department ' + dp + '%' : ''}</div></div>`;
+    }).join('');
+
+    const six = (() => { const r = registryMonths().map(m => m.key); return lastNMonths(6).filter(m => r.includes(m.key)); })();
+    const mc = six.map(m => everMine.filter(c => String(c.date || '').startsWith(m.key)).length), mx = Math.max(1, ...mc);
+    const trend = `<div class="md-months">${six.map((m, i) => `<div><b>${num(mc[i])}</b><i style="height:${Math.max(2, Math.round(mc[i] / mx * 80))}px"></i>${escapeHtml(m.label)}</div>`).join('')}</div>`;
+
+    const asa = tally(f, c => c.asaGrade), asaN = Object.values(asa).reduce((a, b) => a + b, 0);
+    const asaE = ['I', 'II', 'III', 'IV', 'V', 'VI'].filter(k => asa[k]).map(k => ['ASA ' + k, asa[k]]);
+
+    // Blanks in the cases I entered as first anaesthetist, last 30 days
+    const d30 = iso(new Date(Date.now() - 30 * DAY)), own = everMine.filter(c => c.doctor === me && c.date >= d30 && c.date <= today);
+    const no = k => c => c[k] == null || c[k] === '';
+    const gaps = [
+      ['Procedure name', () => true, no('procedure')], ['ASA grade', () => true, no('asaGrade')], ['Patient came from', () => true, no('patientFrom')],
+      ['Surgical approach', c => SURGICAL_SPECIALTIES.includes(c.specialty), no('surgicalApproach')], ['Post-op disposition', isV9, no('postopDispo')],
+      ['GA technique', isGa, c => !gaTech(c)], ['Spinal attempts', isSpinal, c => !(c.spinalDetails && c.spinalDetails.attempts)],
+      ['HbA1c (diabetic patients)', c => isV9(c) && v9IsDiabetic(c), c => c.hba1c == null],
+      ['Block: ultrasound or landmark', c => nerveBlocks(c).length > 0, no('blockGuidance')]
+    ].map(([l, app, blank]) => { const a = own.filter(app); return [l, a.filter(blank).length, a.length]; }).filter(g => g[1]).sort((a, b) => b[1] - a[1]).slice(0, 4);
+    const gapHtml = !own.length ? '<div class="md-row">No cases entered in the last 30 days.</div>'
+      : !gaps.length ? '<div class="md-row">✓ Nothing left blank.</div>'
+      : gaps.map(g => `<div class="md-row md-top"><span>${escapeHtml(g[0])}</span><b>blank in ${num(g[1])} of ${num(g[2])}</b></div>`).join('');
+
+    // The department in brief: what kind of work is happening. No names.
+    const T = dep.n, dt = dep.tech;
+    const figs = [['Cases', num(T)], ['Theatre hours', num(Math.round(dep.min / 60))], ['Emergencies', T ? pc(dep.emer, T) + '%' : '—'],
+      ['Outside-OT calls', num(dep.calls)], ['Robotic', num(dep.robotic)], ['Kidney transplants', num((allCases || []).filter(c => inP(c) && ktIsImplant(c)).length)]];
+    const parts = [['GA', 'GA', C.blue], ['Spinal / epidural', 'Spinal / epidural', C.teal], ['Nerve block', 'Nerve block', C.amber], ['Sedation / MAC', 'Sedation / MAC', C.purple], ['Other', 'Other', '#78909C']].filter(p => dt[p[0]]);
+    const depHtml = `<section class="md-dep"><h2 class="md-sec">🏥 Our department</h2><div class="md-note">Everyone’s work together, same period</div>
+      <div class="md-figs">${figs.map(([l, v]) => `<div><b>${v}</b>${l}</div>`).join('')}</div>
+      ${T ? `<div class="md-sub">Main technique</div><div class="md-strip" aria-hidden="true">${parts.map(p => `<span style="flex:${dt[p[0]]} 0 0;background:${p[2]}"></span>`).join('')}</div>
+      <div class="md-key">${parts.map(p => `<span><i style="background:${p[2]}"></i>${p[1]} <b>${pc(dt[p[0]], T) || '<1'}%</b></span>`).join('')}</div>
+      <div class="md-sub">Busiest specialties</div><div class="md-key">${rank(dep.spec).slice(0, 3).map(([l, v]) => `<span>${escapeHtml(SHORT[l] || l)} <b>${num(v)}</b></span>`).join('')}</div>` : ''}</section>`;
+    const ever = everMine.map(c => c.date).filter(Boolean).sort();
+
+    const none = '<div class="md-row">No cases in this period.</div>';
+    const names = { '1m': 'This month', '3m': '3 months', all: 'All' };
+    const span = { '1m': 'This month to date', '3m': 'Since 1 ' + ms[0].label.replace(/ (\d\d)$/, ' 20$1'), all: 'All registry cases' }[minePeriod];
+    host.innerHTML = `<div class="md-hero"><h1>Welcome, ${escapeHtml(me)}</h1><p>${ever.length ? `You have been part of <b>${num(everMine.length)}</b> recorded cases since ${escapeHtml(formatDate(ever[0]))}.` : 'Your cases will appear here as you enter them.'}</p></div>
+      <div class="md-periods" role="group" aria-label="Period">${Object.keys(names).map(k => `<button type="button" data-p="${k}" aria-pressed="${k === minePeriod}">${names[k]}</button>`).join('')}</div>
+      <div class="md-note">${escapeHtml(span)} · includes cases as first or second anaesthetist</div>
+      <div class="md-tiles">${tiles.map(([l, v, s], i) => `<div class="stat-card"><span class="md-ico" aria-hidden="true">${icons[i]}</span><div class="stat-label">${l}</div><div class="stat-value">${v}</div><div class="stat-sub">${s}</div></div>`).join('')}</div>
+      <div class="md-grid md-three">
+        ${card('My cases per month', 'Last 6 months; the current month is to date', trend, '#1565C0')}
+        ${card('My case mix', 'Top specialties', N ? list(top(tally(f, c => c.specialty)), N) + `<div class="md-sub">ASA grade</div>` + list(asaE, asaN) : none, '#7B1FA2')}
+        ${card('My techniques', 'Main technique', N ? list(rank(tally(f, grp)), N) + `<div class="md-sub">Most frequent nerve blocks</div>` + (blocks.length ? list(top(blocks.reduce((m, b) => (m[b] = (m[b] || 0) + 1, m), {})), blocks.length) : '<div class="md-row">None in this period.</div>') : none, '#B45309')}
+      </div>
+      ${depHtml}
+      <h2 class="md-sec">🔍 Audit corner</h2>
+      <div class="md-note">For learning and better records, not for ranking anyone.</div>
+      <div class="md-grid">
+        ${card('My practice beside the department', 'The dark line is the department figure. Case mix differs, so this is not a target.', compare, '#00796B')}
+        ${card('Fields I often leave blank', 'Cases entered as first anaesthetist, last 30 days', gapHtml, '#AD1457')}
+      </div>`;
+    host.querySelectorAll('[data-p]').forEach(b => b.addEventListener('click', () => { minePeriod = b.dataset.p; mine(); host.querySelector(`[data-p="${minePeriod}"]`).focus(); }));
+  }
+
+  return { render, cards, completeness, checks, openAll, diffAirway, mine, SECTIONS };
 })();
 
 // The last 12 months, but not months before the registry started
@@ -10643,7 +10944,9 @@ document.addEventListener('DOMContentLoaded', async () => {
   if (us) us.classList.add('on');
 
   document.getElementById('loginBtn').addEventListener('click', login);
-  document.getElementById('doctorSelect').addEventListener('keydown', e => { if (e.key === 'Enter') login(); });
+  ['pinInput', 'newPin1', 'newPin2'].forEach(id => document.getElementById(id).addEventListener('keydown', e => { if (e.key === 'Enter') login(); }));
+  // Another name means starting again from the PIN
+  document.getElementById('doctorSelect').addEventListener('change', () => { loginShowStep('pin'); document.getElementById('pinInput').value = ''; loginMsg(''); });
   document.getElementById('logoutBtn').addEventListener('click', logout);
   document.querySelectorAll('.nav-btn[data-view]').forEach(b => {
     b.addEventListener('click', () => setView(b.getAttribute('data-view')));
@@ -10717,18 +11020,24 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   checkConnection();
 
-  const saved = sessionStorage.getItem('currentUser');
+  // v9.5: stay signed in only with a sign-in the server issued
+  const saved = readSession();
   if (saved) {
-    try {
-      currentUser = JSON.parse(saved);
-      // v6.3: a session left open by a former staff member is closed on reload
-      if (!currentUser || !isActiveDoctor(currentUser.name)) {
-        sessionStorage.removeItem('currentUser');
-        currentUser = null;
-      } else {
-        showApp();
-      }
-    } catch {}
+    currentUser = saved;
+    showApp();
+  } else {
+    clearSession();
+    clearCachedData();   // before v9.5 every device kept a copy of all cases
+    const note = sessionStorage.getItem('kims_login_note'), change = sessionStorage.getItem('kims_change_pin');
+    sessionStorage.removeItem('kims_login_note'); sessionStorage.removeItem('kims_change_pin');
+    if (note) loginMsg(note, true);
+    if (change) {
+      document.getElementById('doctorSelect').value = change;
+      loginShowStep('new');
+      document.getElementById('pinStep').classList.remove('hidden');
+      document.getElementById('pinLabel').textContent = 'Present PIN';
+      loginMsg('Enter your present PIN, then the new one twice.', true);
+    }
   }
 });
 </script>
