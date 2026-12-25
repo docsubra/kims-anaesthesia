@@ -2994,6 +2994,29 @@ table.data-table {
 .cmp-bar { height: 8px; border-radius: 999px; background: #ECEFF1; overflow: hidden; }
 .cmp-bar > div { height: 100%; border-radius: 999px; }
 /* v9.2: dashboard sections */
+/* v9.12: critical illness block, Critical care and Organ donors tabs */
+.ci-box { background: #FFF7F5; border: 1.5px solid #F3C9C3; border-left: 5px solid #B3261E; border-radius: var(--radius-sm); padding: 14px; margin-bottom: 16px; }
+.ci-box.donor { background: #F1F9F1; border-color: #BFE0C1; border-left-color: #2E7D32; }
+.ci-body { margin-top: 14px; }
+.ci-box.donor .ci-body { margin-top: 0; }
+.ci-body .field:last-child { margin-bottom: 0; }
+.ci-box .pill.on { background: #B3261E !important; border-color: #B3261E !important; color: #fff !important; }
+.ci-box.donor .pill.on { background: #2E7D32 !important; border-color: #2E7D32 !important; }
+.ci-mark.req { font-size: 12px; font-weight: 600; }
+.ci-doses label { display: grid; grid-template-columns: 110px minmax(0, 1fr) auto; align-items: center; gap: 8px; margin: -6px 0 14px; font-size: 13px; font-weight: 600; }
+.ci-doses em { font-style: normal; font-weight: 500; color: var(--text-muted); font-size: 12.5px; }
+.ci-doses label.hidden { display: none; }
+.ci-lac .input { max-width: 180px; }
+.tint-panel { border-radius: 18px 18px 0 0; padding: 16px 16px 4px; }
+#criticalPanel, #sec_critical { background: #FCEBE6; }
+#donorPanel, #sec_donor { background: #E4F3E6; }
+#sec_critical, #sec_donor { border-radius: 0 0 18px 18px; margin-bottom: 20px; padding: 16px; }
+#criticalPanel .nr-hero, .md-nora.md-crit .nr-figs div { color: #fff; background: linear-gradient(120deg, #7A1420 0%, #B3261E 55%, #A8480A 100%); }
+#donorPanel .nr-hero { background: linear-gradient(120deg, #14502B 0%, #2E7D32 55%, #0B7270 100%); }
+@media (min-width: 1000px) { .nr-grid.nr-grid4 { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.md-nora.md-crit { background: #FCEBE6; }
+.md-crit .md-card { margin-top: 12px; }
+#view-dashboard.print-all .tint-panel, #view-dashboard.print-all #sec_critical, #view-dashboard.print-all #sec_donor { background: none; }
 /* v9.11: NORA entry form and My NORA work */
 .nf-top { background: linear-gradient(120deg, #311B6E 0%, #4A3AA8 48%, #0B7C86 100%); color: #fff; border-radius: 12px; padding: 20px 24px; margin-bottom: 16px; }
 .nf-top h1 { font: 700 20px/1.3 'DM Sans', sans-serif; color: #fff; }
@@ -3029,7 +3052,7 @@ table.data-table {
 .md-nora { background: linear-gradient(160deg, #E6E0F8 0%, #DDEBFA 100%); border-radius: var(--radius-lg); padding: 16px; margin-bottom: 22px; }
 .md-nora .md-grid { margin-bottom: 8px; }
 .md-nora > .md-note { color: #33415A; }
-.md-nora .nr-figs div { background: linear-gradient(120deg, #311B6E 0%, #4A3AA8 100%); color: #fff; }
+.md-nora:not(.md-crit) .nr-figs div { background: linear-gradient(120deg, #311B6E 0%, #4A3AA8 100%); color: #fff; }
 .md-nora .nr-figs4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .nr-mini { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; margin: 10px 0 12px; }
 .nr-mini > div { background: var(--nb); border: 1px solid color-mix(in srgb, var(--nc) 28%, transparent); border-radius: 12px; padding: 10px 12px; font-size: 13px; font-weight: 600; color: var(--nc); }
@@ -3233,7 +3256,7 @@ table.data-table {
     <div class="login-logo">⚕</div>
     <div class="login-hospital">KIMS Hospital · Mahadevapura</div>
     <h1>Anaesthesia Department</h1>
-    <p class="sub">Case Registry &amp; Statistics <span style="opacity:0.6;">· v9.11</span></p>
+    <p class="sub">Case Registry &amp; Statistics <span style="opacity:0.6;">· v9.12</span></p>
     <label for="doctorSelect">Select your name</label>
     <select id="doctorSelect">
       <option value="">-- Choose doctor --</option>
@@ -3268,7 +3291,7 @@ table.data-table {
         <span class="nav-brand-icon">⚕</span>
         <div class="nav-brand-text">
           <span class="nav-brand-hospital">KIMS Mahadevapura</span>
-          <span class="nav-brand-name">Anaesthesia Registry <span style="opacity:0.55;font-weight:400;">v9.11</span></span>
+          <span class="nav-brand-name">Anaesthesia Registry <span style="opacity:0.55;font-weight:400;">v9.12</span></span>
         </div>
       </div>
       <button class="nav-btn" data-view="entry">✎ <span class="lbl-long">OT Case</span></button>
@@ -3449,12 +3472,11 @@ table.data-table {
                 <label class="field-label" style="font-size:12px;">Donor type</label>
                 <div class="pill-grid" data-group="donorType">
                   <button type="button" class="pill small" data-val="DBD (brain death)">DBD (brain death)</button>
-                  <button type="button" class="pill small" data-val="DCD (circulatory death)">DCD (circulatory death)</button>
                   <button type="button" class="pill small" data-val="Living donor">Living donor</button>
                 </div>
               </div>
               <div class="hidden" id="organsField" style="margin-top:10px;">
-                <label class="field-label" style="font-size:12px;">Organ(s)</label>
+                <label class="field-label" style="font-size:12px;" id="organsLbl">Organ(s)</label>
                 <div class="chk-grid" id="grp-organs" style="grid-template-columns:1fr 1fr 1fr;"></div>
               </div>
               <!-- v4.7: transplant typed into Procedure but category left as Standard -->
@@ -3529,6 +3551,8 @@ table.data-table {
                        maxlength="200" style="margin-top:10px;" />
               </div>
             </div>
+
+            <div class="ci-box" id="f_ci"></div><!-- v9.12: critically ill on arrival, built by CI -->
 
             <!-- v9.1: Pre-op Hb — value or "Not done", one of the two is required -->
             <div class="field" id="hbField">
@@ -4109,7 +4133,6 @@ table.data-table {
                     <button type="button" class="pill small" data-val="Living unrelated">Living unrelated</button>
                     <button type="button" class="pill small" data-val="Living — paired exchange">Living — paired exchange</button>
                     <button type="button" class="pill small" data-val="Deceased — DBD">Deceased — DBD</button>
-                    <button type="button" class="pill small" data-val="Deceased — DCD">Deceased — DCD</button>
                   </div>
                   <div style="margin-top:6px;">
                     <label class="kt-inline-chk"><input type="checkbox" id="kt_aboi"> ABO-incompatible</label>
@@ -4991,6 +5014,8 @@ table.data-table {
     <div id="optimPanel" data-tab="optim"></div>
     <div id="auditPanel" data-tab="audit"></div>
     <div id="noraPanel" data-tab="nora"></div>
+    <div id="criticalPanel" class="tint-panel" data-tab="critical"></div>
+    <div id="donorPanel" class="tint-panel" data-tab="donor"></div>
     <div id="dashSections"></div>
 
     <!-- v4: Second Anaesthetist panel -->
@@ -5118,7 +5143,7 @@ table.data-table {
       </div>
       <div class="kt-defs" id="ktDefs">
         <strong>Definitions.</strong>
-        WIT1 — living donor: renal artery clamp to cold flush; DCD: functional warm ischaemia (sustained SBP &lt; 50 mmHg or SpO₂ &lt; 70% to cold perfusion); DBD: not applicable.
+        WIT1 — living donor: renal artery clamp to cold flush; DBD: not applicable.
         CIT — start of cold perfusion/flush to kidney out of ice.
         Anastomosis time (WIT2) — kidney out of ice to reperfusion.
         DGF — dialysis within 7 days. SGF — no dialysis, creatinine &gt; 3.0 mg/dL on day 5 (days 4–6 accepted). IGF — no dialysis, day-5 creatinine ≤ 3.0 mg/dL.
@@ -6021,6 +6046,7 @@ function initForm() {
   document.getElementById('f_date').value = ttToday();
   ttInit();
   NF.init();   // v9.11
+  CI.init('f'); CI.init('n');   // v9.12
 
   // v4.2: greeting banner with live time/date
   if (typeof updateOtWelcomeBanner === 'function') {
@@ -6416,6 +6442,128 @@ function noraCallSite(e) {
 }
 
 /* ============================================================
+   v9.12 — CRITICAL ILLNESS ON ARRIVAL, AND DECEASED DONORS (Dec 2026)
+   ------------------------------------------------------------
+   One block, used on both the OT Case form ('f') and the NORA
+   form ('n'). For a deceased donor it asks only about inotropes
+   and events. An answer is needed for patients from ICU or
+   ASA IV–V; everyone else may leave it blank.
+   DCD is left out for now: only the choices were taken off the
+   form, so that it can be brought back.
+   ============================================================ */
+const CI_REASONS = ['Sepsis', 'Septic shock', 'Bleeding / haemorrhagic shock', 'Cardiogenic shock', 'Major trauma', 'Raised intracranial pressure', 'After cardiac arrest', 'Respiratory failure', 'Other'];
+const CI_SOURCES = ['Abdomen', 'Chest', 'Urinary', 'Soft tissue / limb', 'Blood / line', 'Not known', 'Other'];
+const CI_SUPPORT = ['Ventilated', 'Dialysis / CRRT', 'IABP', 'ECMO'];
+const CI_END = ['None at the end', 'Lower', 'Same', 'Higher', 'Started in theatre'];
+const CI_EVENTS = ['None', 'Low BP needing more support', 'Arrhythmia', 'Cardiac arrest'];
+// unit, and a limit above which the unit is probably wrong
+const CI_DRUGS = { Noradrenaline: ['mcg/kg/min', 5], Vasopressin: ['units/min', 0.2], Adrenaline: ['mcg/kg/min', 5], Dobutamine: ['mcg/kg/min', 40], Dopamine: ['mcg/kg/min', 50], Milrinone: ['mcg/kg/min', 2] };
+const CI_SEPTIC = c => v9Arr(c.critReasons).some(x => /^Sep/.test(x));
+const ciInotropes = c => v9Arr(c.arrivalInotropes).filter(x => x !== 'None');
+function isDeceasedDonor(c) {
+  const p = c.procedure || '', six = c.asaGrade === 'VI';
+  if (c.caseCategory === 'Transplant (recipient)' || /living/i.test(c.donorType || '')) return false;
+  if (/DBD|DCD/.test(c.donorType || '')) return true;
+  if (!six && /\bliving\b|\blive\b|nephrectomy/i.test([c.specialty, p].join(' '))) return false;   // whole words: "liver" is not "live"
+  return c.caseCategory === 'Organ retrieval (donor)' || c.specialty === 'Organ Retrieval (deceased donor)' || (six && /organ|donor|donat|harvest|retriev|dbd|cadav|brain.?dea/i.test(p));
+}
+const CI = (() => {
+  const box = p => document.getElementById(p + '_ci');
+  const on = (p, g) => [...box(p).querySelectorAll(`[data-cg="${g}"] .on`)].map(b => b.dataset.v);
+  const pick = (g, vals, multi) => `<div class="pill-grid" data-cg="${g}"${multi ? ' data-multi="1"' : ''}>${vals.map(v => `<button type="button" class="pill small" data-v="${escapeAttr(v)}" aria-pressed="false">${escapeHtml(v)}</button>`).join('')}</div>`;
+  const fld = (cls, label, mark, body) => `<div class="field ${cls}"><div class="field-label">${label} ${mark ? '<span class="req">*</span>' : '<span class="opt">(optional)</span>'}</div>${body}</div>`;
+  // What the rest of the form says about this patient
+  function about(p) {
+    const v = p === 'n' ? g => { const b = document.querySelector(`#noraForm [data-ng="${g}"] .on`); return b ? b.dataset.v : ''; } : g => getGroupValue({ from: 'patientFrom' }[g] || g) || '';
+    const donor = p === 'f' && getGroupValue('caseCategory') === 'Organ retrieval (donor)' && getGroupValue('donorType') !== 'Living donor';
+    return { donor, need: !donor && (v('from') === 'ICU' || /^(IV|V)$/.test(v('asa'))) };
+  }
+  function build(p) {
+    box(p).innerHTML = `
+      <div class="ci-ask"><div class="field-label">Critically ill on arrival? <span class="ci-mark opt"></span></div>${pick('ill', ['Yes', 'No'])}</div>
+      <div class="ci-body hidden">
+        ${fld('ci-pt', 'Why', true, pick('why', CI_REASONS, true))}
+        ${fld('ci-src', 'Source of sepsis', false, pick('src', CI_SOURCES))}
+        ${fld('', 'Inotropes and vasopressors on arrival', true, pick('ino', ['None', ...Object.keys(CI_DRUGS), 'Other'], true))}
+        <div class="ci-doses">${Object.entries(CI_DRUGS).map(([d, [u]]) => `<label class="hidden" data-dose="${d}"><span>${d}</span><input type="number" class="input" min="0" step="any" placeholder="dose"><em>${u}</em></label>`).join('')}
+          <label class="hidden" data-dose="Other"><span>Other</span><input type="text" class="input" maxlength="60" placeholder="name and dose"></label></div>
+        ${fld('ci-pt', 'Other support on arrival', false, pick('sup', CI_SUPPORT, true))}
+        ${fld('ci-pt ci-lac', 'Latest lactate (mmol/L)', false, '<input type="number" class="input" min="0" max="30" step="0.1" placeholder="e.g. 3.2" aria-label="Latest lactate in mmol/L">')}
+        ${fld('ci-pt', 'Inotrope support at the end', false, pick('end', CI_END))}
+        ${fld('ci-dn', 'Events during retrieval', false, pick('evt', CI_EVENTS, true))}
+      </div>`;
+  }
+  function sync(p) {
+    const b = box(p), a = about(p), ill = on(p, 'ill')[0], ino = on(p, 'ino'), show = (sel, x) => b.querySelectorAll(sel).forEach(e => e.classList.toggle('hidden', !x));
+    b.classList.toggle('donor', a.donor);
+    show('.ci-ask', !a.donor); show('.ci-body', a.donor || ill === 'Yes'); show('.ci-pt', !a.donor); show('.ci-dn', a.donor);
+    show('.ci-src', !a.donor && on(p, 'why').some(x => /^Sep/.test(x)));
+    b.querySelectorAll('[data-dose]').forEach(l => l.classList.toggle('hidden', !ino.includes(l.dataset.dose)));
+    const m = b.querySelector('.ci-mark'); m.className = 'ci-mark ' + (a.need ? 'req' : 'opt'); m.textContent = a.need ? '* needed for ICU or ASA IV–V' : '(optional)';
+    if (p === 'f') { const l = document.getElementById('organsLbl'), dn = getGroupValue('caseCategory') === 'Organ retrieval (donor)'; l.innerHTML = dn ? 'Organs retrieved' + (a.donor ? ' <span class="req">*</span>' : '') : 'Organ(s)'; }
+  }
+  function init(p) {
+    build(p);
+    const later = () => setTimeout(() => sync(p), 0), form = box(p).closest('form');
+    form.addEventListener('click', later); form.addEventListener('change', later);
+    box(p).addEventListener('click', e => {
+      const b = e.target.closest('[data-cg] button');
+      if (!b) return;
+      const g = b.parentElement, was = b.classList.contains('on'), set = (x, y) => { x.classList.toggle('on', y); x.setAttribute('aria-pressed', y); };
+      // "None" and the others exclude each other; a second tap clears
+      g.querySelectorAll('button').forEach(x => { if (x !== b && (!g.dataset.multi || b.dataset.v === 'None' || x.dataset.v === 'None')) set(x, false); });
+      if (g.dataset.cg === 'why' && !was && /^Sep/.test(b.dataset.v)) g.querySelectorAll('button').forEach(x => { if (x !== b && /^Sep/.test(x.dataset.v)) set(x, false); });
+      set(b, !was);
+    });
+    sync(p);
+  }
+  function reset(p) {
+    const b = box(p); if (!b || !b.firstElementChild) return;
+    b.querySelectorAll('.on').forEach(x => { x.classList.remove('on'); x.setAttribute('aria-pressed', 'false'); });
+    b.querySelectorAll('input').forEach(x => { x.value = ''; });
+    sync(p);
+  }
+  // { missing: [...], error, fields }
+  function collect(p) {
+    sync(p);
+    const a = about(p), b = box(p), ill = a.donor ? '' : on(p, 'ill')[0] || '', open = a.donor || ill === 'Yes', missing = [];
+    if (a.need && !ill) missing.push('Critically ill on arrival (Yes or No)');
+    const why = ill === 'Yes' ? on(p, 'why') : [], ino = open ? on(p, 'ino') : [];
+    if (ill === 'Yes' && !why.length) missing.push('Why critically ill');
+    if (open && !ino.length) missing.push('Inotropes on arrival (or None)');
+    let error = '';
+    const doses = ino.filter(d => d !== 'None').map(d => {
+      const v = b.querySelector(`[data-dose="${d}"] input`).value.trim();
+      if (v === '') return '';
+      if (d === 'Other') return 'Other: ' + v.replace(/[|;]/g, ',');
+      const [u, max] = CI_DRUGS[d], x = parseFloat(v);
+      if (!(x > 0 && x <= max)) error = error || `Please check the ${d.toLowerCase()} dose. It should be in ${u}.`;
+      return d + ' ' + x + ' ' + u;
+    }).filter(Boolean);
+    const lac = b.querySelector('.ci-lac input').value, l = ill === 'Yes' && lac !== '' ? parseFloat(lac) : null;
+    if (l != null && !(l >= 0 && l <= 30)) error = error || 'Lactate should be in mmol/L, between 0 and 30. Please check.';
+    return { missing, error, fields: {
+      critIll: ill, critReasons: why, critSource: why.some(x => /^Sep/.test(x)) ? on(p, 'src')[0] || '' : '',
+      arrivalInotropes: ino, inotropeDoses: doses, critSupport: ill === 'Yes' ? on(p, 'sup') : [], critLactate: l,
+      inotropesEnd: ill === 'Yes' ? on(p, 'end')[0] || '' : '', donorEvents: a.donor ? on(p, 'evt') : []
+    } };
+  }
+  function show(p) {
+    const s = box(p).closest('.accordion');
+    if (s && !s.classList.contains('open')) s.querySelector('.accordion-head').click();
+    setTimeout(() => box(p).scrollIntoView({ block: 'center' }), 350);
+  }
+  return { init, reset, collect, show, sync };
+})();
+function ciDetailRows(c) {
+  const a = k => v9Arr(c[k]).join(', '), rows = [];
+  if (c.critIll) rows.push(['Critically ill on arrival', c.critIll === 'Yes' ? 'Yes: ' + a('critReasons') + (c.critSource ? ' (source: ' + c.critSource.toLowerCase() + ')' : '') : 'No']);
+  if (v9Arr(c.arrivalInotropes).length) rows.push(['Inotropes on arrival', v9Arr(c.arrivalInotropes).join(', ')]);
+  [['Doses', a('inotropeDoses')], ['Other support on arrival', a('critSupport')], ['Lactate', c.critLactate == null || c.critLactate === '' ? '' : c.critLactate + ' mmol/L'], ['Inotropes at the end', c.inotropesEnd], ['Events during retrieval', a('donorEvents')]].forEach(r => { if (r[1]) rows.push(r); });
+  return rows.map(r => [r[0], escapeHtml(String(r[1]))]);
+}
+
+/* ============================================================
    v9.11 — NORA ENTRY FORM (Dec 2026)
    ------------------------------------------------------------
    Saves an ordinary case (same Sheet, same totals) with noraSite
@@ -6485,6 +6633,7 @@ const NF = (() => {
         <div class="row-2">${field('Age', OPT, `<div class="nf-age">${number('n_age', 'Age', 'min="0" max="999" step="0.5"')}<select class="input" id="n_ageUnit" aria-label="Age unit"><option>Years</option><option>Months</option><option>Weeks</option><option>Days</option></select></div>`)}
         ${field('Sex', OPT, pills('sex', ['M', 'F', 'Other']))}</div>
         ${field('Came from', OPT, pills('from', ['Ward', 'ICU', 'ER', 'Home / day care']))}
+        <div class="ci-box" id="n_ci"></div>
         <details class="nf-more" id="n_cmb"><summary>Comorbidities <span id="n_cmbN">none ticked</span></summary>${COMORB.map(([t, l]) => `<div class="nf-sub">${t}</div>${checks('cmb', l)}`).join('')}</details>
         <details class="nf-more" id="n_blood"><summary>Hb and HbA1c <span id="n_bloodN">optional</span></summary>
           ${field('Pre-op Hb (g/dL)', OPT, number('n_hb', 'Pre-op Hb in g/dL', 'min="2" max="25" step="0.1" placeholder="e.g. 11.8"'))}
@@ -6565,7 +6714,9 @@ const NF = (() => {
     miss(hBad && !ticked('hypoC').length, 'Cause of hypotension', 'n_hypoF'); miss(hBad && !val('hypoRes'), 'Outcome of hypotension', 'n_hypoF');
     miss(da && !ticked('daT').length, 'Difficult airway: what happened', 'n_daF'); miss(da && !v('n_daN'), 'Difficult airway: attempts and devices', 'n_daF');
     miss(de && !(v('n_deT') && v('n_deC') && val('deHarm') && val('deRep') && v('n_deN')), 'Drug error details', 'n_deF');
+    const ci = CI.collect('n'); ci.missing.forEach(m => miss(true, m, 'n_ci'));
     if (missing.length) return { missing };
+    if (ci.error) return { error: ci.error, at: 'n_ci' };
     const hb = hbRaw === '' ? null : parseFloat(hbRaw), hbErr = hb == null ? '' : hbRangeError(hb);
     if (hbErr) return { error: hbErr, at: 'n_hb' };
     const a1c = a1cRaw === '' ? null : parseFloat(a1cRaw);
@@ -6590,9 +6741,10 @@ const NF = (() => {
       daOccurred: da, daType: da ? ticked('daT') : [], daNarrative: da ? v('n_daN') : '', daFollowThrough: da ? ticked('daFt') : [],
       drugErrorOccurred: de, drugErrorType: de ? v('n_deT') : '', drugErrorClass: de ? v('n_deC') : '', drugErrorHarm: de ? val('deHarm') : '', drugErrorReported: de ? val('deRep') : '', drugErrorNarrative: de ? v('n_deN') : '',
       qualityFlags: qi, qualityFlagCount: qi.length, caseCategory: 'Standard', isKidneyTransplant: false, notes: v('n_notes'),
+      ...ci.fields,
       noraSite: NORA[site].name, noraType: kind, noraContrast: val('contrast'), noraAirway: val('air'), noraSession: s.session ? int('n_session') : null,
       noraLevel: val('space'), noraTopUps: lab ? int('n_top') : null, noraTopUpMin: lab ? int('n_topMin') : null, noraOutcome: val('outcome'),
-      registryVersion: 'v9.11', createdAt: new Date().toISOString()
+      registryVersion: 'v9.12', createdAt: new Date().toISOString()
     } };
   }
 
@@ -6628,6 +6780,7 @@ const NF = (() => {
     f.querySelectorAll('.on:not([data-site])').forEach(b => { b.classList.remove('on'); b.setAttribute('aria-pressed', 'false'); });
     f.querySelectorAll('details').forEach(d => { d.open = false; });
     ttAccepted = '';
+    CI.reset('n');
     fill(true);
     if (site) pick(site);
   }
@@ -6823,6 +6976,9 @@ async function submitCase(e) {
   if (hb.missing) missing.push('Pre-op Hb (value or Not done)');
   const a1cMiss = a1cMissing();   // v9.6: diabetic patients
   if (a1cMiss) missing.push('HbA1c (value or Not done)');
+  const ci = CI.collect('f'), noOrgan = getGroupValue('caseCategory') === 'Organ retrieval (donor)' && getGroupValue('donorType') !== 'Living donor' && !v9Checked('organ').length;   // v9.12
+  missing.push(...ci.missing);
+  if (noOrgan) missing.push('Organs retrieved');
 
   if (missing.length) {
     showToast('Missing: ' + missing.join(', '), true);
@@ -6831,9 +6987,12 @@ async function submitCase(e) {
     if (hb.missing) hbShowProblem('Enter the Hb, or tap Not done', missing.length === 1);
     if (a1cMiss) a1cShowProblem(missing.length === 1);
     if (durationMin <= 0 && missing.length === 1) ttShow();   // v9.9
+    if (ci.missing.length && ci.missing.length === missing.length) CI.show('f');
+    else if (noOrgan && missing.length === 1) document.getElementById('organsField').scrollIntoView({ block: 'center' });
     return;
   }
   if (hb.error) { showToast(hb.error, true); hbShowProblem(hb.error, true); return; }
+  if (ci.error) { showToast(ci.error, true); CI.show('f'); return; }
   // v9.9: an unusual time is asked about once; pressing Save again accepts it
   if (tt.odd && ttAccepted !== tt.key) {
     ttAccepted = tt.key;
@@ -7033,6 +7192,7 @@ async function submitCase(e) {
     clavienDindo: v9.clavienDindo, complicationSeverity: v9.complicationSeverity,
     // v9.1: pre-op Hb (g/dL) or "Not done"
     preOpHb: hb.value, preOpHbNotDone: hb.notDone ? 'Yes' : '',
+    ...ci.fields,   // v9.12
     // v6 categorised complications + critical incidents
     anaesComplications, surgicalComplications,
     hypotensionCause, hypotensionSeverity, hypotensionResolution,
@@ -7041,7 +7201,7 @@ async function submitCase(e) {
     drugErrorHarm, drugErrorReported, drugErrorNarrative,
     // v7 quality indicators
     qualityFlags, qualityFlagCount: qualityFlags.length, reflectiveNote,
-    registryVersion: 'v9.11',
+    registryVersion: 'v9.12',
     createdAt: new Date().toISOString()
   };
 
@@ -8414,6 +8574,7 @@ function renderCaseDetailHtml(c) {
 
   // v9: case category, dual technique, IT opioids, HbA1c, blood products, disposition
   noraDetailRows(c).forEach(r => rows.push(r));   // v9.11
+  ciDetailRows(c).forEach(r => rows.push(r));   // v9.12
   v9DetailRows(c).forEach(r => rows.push(r));
 
   if (c.notes) rows.push(['Notes', escapeHtml(c.notes)]);
@@ -8936,7 +9097,9 @@ function exportCsv() {
     // v9.10 — appended last
     'NORASite',
     // v9.11 — appended last
-    'NORAType','NORAContrast','NORAAirway','NORASession','LabourLevel','LabourTopUps','LabourTopUpMin','LabourOutcome'
+    'NORAType','NORAContrast','NORAAirway','NORASession','LabourLevel','LabourTopUps','LabourTopUpMin','LabourOutcome',
+    // v9.12 — appended last
+    'CriticallyIll','CriticalReasons','SepsisSource','InotropesOnArrival','InotropeDoses','OtherSupport','Lactate','InotropesAtEnd','DonorEvents'
   ];
   const fmtJson = (obj) => obj ? Object.entries(obj).filter(([,v]) => v != null && v !== '').map(([k,v]) => k + ':' + v).join('; ') : '';
   const rows = filteredCases.map(c => [
@@ -8977,7 +9140,8 @@ function exportCsv() {
     D2.hbGrade(c) || '', D2.a1cCat(c) || '', c.hba1cNotDone || '',
     ...(s => { if (!s) return ['', '', '', '', '', '']; const x = ttSplit([s]); return c.theatreTimes.split(' to ').concat(x.routine, x.evening, x.night, x.off); })(ttSpan(c)),
     noraSite(c) ? NORA[noraSite(c)].name : '',
-    ...['noraType', 'noraContrast', 'noraAirway', 'noraSession', 'noraLevel', 'noraTopUps', 'noraTopUpMin', 'noraOutcome'].map(k => c[k] == null ? '' : c[k])
+    ...['noraType', 'noraContrast', 'noraAirway', 'noraSession', 'noraLevel', 'noraTopUps', 'noraTopUpMin', 'noraOutcome'].map(k => c[k] == null ? '' : c[k]),
+    ...['critIll', 'critReasons', 'critSource', 'arrivalInotropes', 'inotropeDoses', 'critSupport', 'critLactate', 'inotropesEnd', 'donorEvents'].map(k => Array.isArray(c[k]) ? c[k].join('; ') : c[k] == null ? '' : c[k])
   ]);
 
   const esc = v => {
@@ -10417,7 +10581,7 @@ function hba1cCat(pct, diabetic) {
 }
 // MDP's organ specialties set the case category for the anaesthetist
 const SPECIALTY_CATEGORY = {
-  'Organ Retrieval (deceased donor)':   { cat: 'Organ retrieval (donor)' },
+  'Organ Retrieval (deceased donor)':   { cat: 'Organ retrieval (donor)', donor: 'DBD (brain death)' },
   'Organ Donation — live donor surgery': { cat: 'Organ retrieval (donor)', donor: 'Living donor' },
   'Transplant Surgery (recipient)':      { cat: 'Transplant (recipient)' }
 };
@@ -10714,7 +10878,7 @@ function v9CollectExtras() {
   const isTx = caseCategory === 'Transplant (recipient)';
   const donorType = isDonor ? (getGroupValue('donorType') || '') : '';
   const organs = (isDonor || isTx) ? v9Checked('organ') : [];
-  if (isDonor && !donorType) return { __error: 'Case category: please choose the donor type (DBD, DCD or living donor).' };
+  if (isDonor && !donorType) return { __error: 'Case category: please choose the donor type (DBD or living donor).' };
 
   const days = v9AgeDaysFromForm();
   const small = days != null && days < 365.25;
@@ -10762,6 +10926,7 @@ function v9ResetExtras() {
   const bb = document.getElementById('bloodToggleBtn'); if (bb) bb.classList.remove('on');
   v9SyncHba1c();
   hbReset();   // v9.1
+  CI.reset('f');   // v9.12
 }
 
 /* ============================================================
@@ -11100,7 +11265,7 @@ const D2 = (() => {
     'Rapid Sequence Induction (RSI)': 'Rapid sequence (RSI)', 'McCoy Laryngoscope blade': 'McCoy blade',
     'Ischaemic heart disease / prior MI': 'Ischaemic heart disease', 'On chemotherapy / radiotherapy': 'Chemo / radiotherapy', 'On anticoagulant / antiplatelet': 'Blood thinners',
     'Post-transplant / on immunosuppression': 'Immunosuppressed', 'Other (described in the case)': 'Other (free text)', 'Heart failure / cardiomyopathy': 'Heart failure', 'Coagulopathy / bleeding disorder': 'Bleeding disorder',
-    'Recent respiratory infection': 'Recent chest infection', 'Arrhythmia / pacemaker / ICD': 'Arrhythmia / pacemaker', 'Raised intracranial pressure': 'Raised ICP',
+    'Recent respiratory infection': 'Recent chest infection', 'Arrhythmia / pacemaker / ICD': 'Arrhythmia / pacemaker', 'Raised intracranial pressure': 'Raised ICP', 'Bleeding / haemorrhagic shock': 'Bleeding / shock', 'Low BP needing more support': 'Low BP',
     'Peripheral nerve block catheter': 'Nerve block catheter', 'Fascial plane block catheter': 'Fascial plane catheter', 'PCA (Patient-Controlled Analgesia)': 'PCA',
     'Continuous Cardiac Output (PiCCO/LiDCO/FloTrac)': 'Continuous cardiac output', 'SSEP/MEP neuromonitoring': 'SSEP / MEP', 'Intraoperative TOE/TEE': 'TOE', 'Train-of-Four (TOF)': 'Train-of-four',
     'Unanticipated difficult airway': 'Difficult airway', 'Prolonged surgery (>2x expected)': 'Prolonged surgery', 'Surgical site issue (bleeding/swab count)': 'Surgical site issue',
@@ -11162,6 +11327,33 @@ const D2 = (() => {
       <div class="nr-figs">${[[num(A.length), 'NORA in all'], [num(A.filter(x => String(x.r.date || '').startsWith(mk)).length), 'this month'], [share == null ? '—' : share + '%', 'of all cases'], [H + ' h', 'of work, about'], [num(A.filter(emer).length), 'emergencies'], [num(kids), 'children under 12']].map(([a, b]) => `<div><b>${a}</b>${b}</div>`).join('')}</div></div>
       ${A.length ? `<div class="cl-host"><div class="nr-grid">${noraKeys(d).map(card).join('')}</div><div class="cl-box" aria-live="polite"></div></div>` : `<div class="nr-note">${NO_NORA}.</div>`}
       <div class="nr-note">${d.skip ? 'Outside-OT calls are left out, because they cannot be sorted by the filter you chose.' : 'Outside-OT calls included: labour epidurals and procedural sedation. ' + (d.twice ? num(d.twice) + ' logged in both places ' + (d.twice === 1 ? 'is' : 'are') + ' counted once. ' : '') + 'Their hours are estimated from the time-spent range.'}</div>`;
+  }
+
+  /* ---------- v9.12: critical care and organ donors ---------- */
+  const NO_CRIT = 'No critically ill cases recorded in this filter', NO_DONOR = 'No deceased donors in this filter';
+  const isCrit = c => c.critIll === 'Yes';
+  const noradDose = c => { const m = /Noradrenaline ([\d.]+)/.exec(v9Arr(c.inotropeDoses).join(' ')); return m ? +m[1] : null; };
+  const hero = (title, text, figs) => `<div class="nr-hero"><h2>${title}</h2><p>${text}</p><div class="nr-figs">${figs.map(([a, b]) => `<div><b>${a}</b>${b}</div>`).join('')}</div></div>`;
+  const tiles = rows => `<div class="cl-host"><div class="nr-grid nr-grid4">${rows.map(([id, icon, name, col, bg, cs, of, show]) => `<section class="nr-card" style="--nc:${col};--nb:${bg}"><h3><span aria-hidden="true">${icon}</span>${name}</h3>
+      <div class="nr-big"><b>${num(cs.length)}</b><span>${of ? pc(cs.length, of) + '%' : ''}</span></div><div class="nr-bar" aria-hidden="true"><i style="width:${of ? cs.length / of * 100 : 0}%"></i></div>
+      ${cs.length ? `<button type="button" class="chart-more" aria-expanded="false" data-list="${listKey(id, name, cs, show)}">Show cases (${num(cs.length)})</button>` : ''}</section>`).join('')}</div><div class="cl-box" aria-live="polite"></div></div>`;
+  function critical() {
+    const f = filteredCases || [], g = f.filter(isCrit), mk = iso(new Date()).slice(0, 7), ask = f.filter(critAsked), show = c => c.procedure || c.anaesthesiaType || '';
+    const lac = g.map(c => parseFloat(c.critLactate)).filter(x => !isNaN(x)), sup = k => g.filter(c => v9Arr(c.critSupport).includes(k));
+    document.getElementById('criticalPanel').innerHTML = hero('Critically ill on arrival', 'Sepsis, shock, trauma and other patients who came to us already very sick',
+      [[num(g.length), 'critically ill'], [num(g.filter(c => String(c.date).startsWith(mk)).length), 'this month'], [num(g.filter(c => c.electiveEmergency === 'Emergency').length), 'emergencies'], [num(sup('Dialysis / CRRT').length), 'on dialysis'], [lac.length ? v9Median(lac).toFixed(1) : '—', 'median lactate'], [num(f.filter(c => c.patientFrom === 'ICU' && !isDeceasedDonor(c)).length), 'came from ICU']]) +
+      (g.length ? tiles([['c_sep', '🦠', 'Sepsis or septic shock', '#B3261E', '#FDE7E4', g.filter(CI_SEPTIC), g.length, show], ['c_ino', '💉', 'On inotropes', '#6A3FA0', '#EEE5FA', g.filter(c => ciInotropes(c).length), g.length, c => ciInotropes(c).join(' + ')],
+        ['c_ven', '🫁', 'Ventilated', '#1E5A9F', '#E1EDFB', sup('Ventilated'), g.length, show], ['c_up', '📈', 'More support at the end', '#A35F00', '#FFF0D6', g.filter(c => /Higher|Started/.test(c.inotropesEnd)), g.length, show]]) : `<div class="nr-note">${NO_CRIT}.</div>`) +
+      `<div class="nr-note">Recorded since v9.12. The question is required for patients from ICU or ASA IV–V${ask.length ? ': answered in ' + num(ask.filter(c => c.critIll).length) + ' of ' + num(ask.length) : ''}. Organ donors are on their own tab.</div>`;
+  }
+  const critAsked = c => atLeast(c, 9, 12) && !isDeceasedDonor(c) && (c.patientFrom === 'ICU' || /^(IV|V)$/.test(c.asaGrade || ''));
+  function donors() {
+    const f = filteredCases || [], g = f.filter(isDeceasedDonor), mk = iso(new Date()).slice(0, 7), o = g.filter(c => v9Arr(c.organs).length), a = g.filter(c => v9Arr(c.arrivalInotropes).length);
+    const org = c => v9Arr(c.organs).join(', ') || 'organs not recorded', got = k => o.filter(c => v9Arr(c.organs).includes(k)), kinds = o.reduce((s, c) => s + v9Arr(c.organs).length, 0), hrs = g.map(c => Number(c.durationMin)).filter(x => x > 0);
+    document.getElementById('donorPanel').innerHTML = hero('Deceased organ donors', 'Brain-dead donors cared for in theatre during organ retrieval',
+      [[num(g.length), 'donors'], [num(g.filter(c => String(c.date).startsWith(mk)).length), 'this month'], [o.length ? (kinds / o.length).toFixed(1) : '—', 'kinds of organ per donor'], [a.length ? num(a.filter(c => ciInotropes(c).length).length) + ' of ' + num(a.length) : '—', 'on inotropes'], [hrs.length ? ktFmtMin(v9Median(hrs)) : '—', 'median time'], [num(g.filter(c => v9Arr(c.donorEvents).includes('Cardiac arrest')).length), 'cardiac arrests']]) +
+      (g.length ? tiles([['d_all', '💚', 'All donors', '#2E7D32', '#E3F4E4', g, g.length, org], ['d_kid', '🫘', 'Kidney', '#A35F00', '#FFF0D6', got('Kidney'), o.length, org], ['d_liv', '🟤', 'Liver', '#8A3B12', '#FBE9DF', got('Liver'), o.length, org], ['d_hl', '🫀', 'Heart or lung', '#B3261E', '#FDE7E4', o.filter(c => /Heart|Lung/.test(org(c))), o.length, org]]) : `<div class="nr-note">${NO_DONOR}.</div>`) +
+      `<div class="nr-note">Past donors are included. Organs are recorded for ${num(o.length)} of ${num(g.length)}; the organ percentages use only those. No donor names are kept. With so few cases a date can identify a donor, so take care when sharing.</div>`;
   }
 
   const SECTIONS = [
@@ -11256,6 +11448,25 @@ const D2 = (() => {
       { t: 'Median duration by site', b: f => { const g = {}; f.forEach(c => { const k = noraSite(c); if (k && Number(c.durationMin) > 0) (g[k] = g[k] || []).push(Number(c.durationMin)); });
           const e = Object.entries(g).filter(x => x[1].length >= 5).map(x => [NORA[x[0]].name, v9Median(x[1]), x[1].length]).sort((a, b) => b[1] - a[1]);
           return bars(e, { fmt: v => ktFmtMin(v), color: C.teal, tip: i => e[i][2] + ' cases', note: 'Case entries only · sites with 5 or more cases' }); }, e: 'Needs 5 or more cases at a site' }
+    ] },
+
+    // v9.12: the figures above these charts are drawn by critical() and donors()
+    { id: 'critical', icon: '🚑', title: 'Critical care', charts: [
+      { t: 'Critically ill on arrival, per month', b: f => { const ms = months(), g = f.filter(isCrit); return { type: 'sv', labels: ms.map(m => m.label), series: [{ label: 'Sepsis or septic shock', color: C.red, data: ms.map(m => inMonth(g, m).filter(CI_SEPTIC).length) }, { label: 'Other reasons', color: C.amber, data: ms.map(m => inMonth(g, m).filter(c => !CI_SEPTIC(c)).length) }], note: 'Recorded since v9.12 · * to date' }; }, e: NO_CRIT },
+      { t: 'Why they were critically ill', b: f => { const g = f.filter(isCrit); return bars(rank(tally(g, c => v9Arr(c.critReasons))), { of: g.length, color: C.red, note: n(g.length, 'cases') + ' · a case can have more than one reason' }); }, e: NO_CRIT },
+      { t: 'Inotropes on arrival', b: f => { const g = f.filter(isCrit); return bars(rank(tally(g, c => v9Arr(c.arrivalInotropes))), { of: g.length, color: C.purple, greys: ['None'], note: 'Share of critically ill cases · donors are not included' }); }, e: NO_CRIT },
+      { t: 'How many inotropes', b: f => { const g = f.filter(isCrit), k = c => Math.min(3, ciInotropes(c).length); return bars(['None', 'One', 'Two', 'Three or more'].map((l, i) => [l, g.filter(c => k(c) === i).length]), { of: g.length, color: C.blue, greys: ['None'], note: n(g.length, 'cases') }); }, e: NO_CRIT },
+      { t: 'Noradrenaline dose on arrival', b: f => { const d = f.filter(isCrit).map(noradDose).filter(x => x != null); return bars([['Below 0.1', d.filter(x => x < .1).length], ['0.1 to 0.25', d.filter(x => x >= .1 && x <= .25).length], ['Above 0.25', d.filter(x => x > .25).length]], { of: d.length, color: C.magenta, note: 'mcg/kg/min · ' + n(d.length, 'cases with a dose') }); }, e: 'No noradrenaline doses in this filter' },
+      { t: 'Inotrope support at the end', b: f => { const g = f.filter(c => isCrit(c) && c.inotropesEnd); return bars(CI_END.map(l => [l, g.filter(c => c.inotropesEnd === l).length]).filter(x => x[1]), { of: g.length, color: C.teal, note: 'Compared with arrival · ' + n(g.length, 'cases with an answer') }); }, e: 'No answers in this filter' },
+      { t: 'Where critically ill patients went', b: f => { const g = f.filter(c => isCrit(c) && c.postopDispo); return bars(rank(tally(g, c => c.postopDispo)), { of: g.length, color: C.blue, note: n(g.length, 'cases with an answer') }); }, e: 'No answers in this filter' }
+    ] },
+    { id: 'donor', icon: '💚', title: 'Organ donors', charts: [
+      { t: 'Deceased donors per month', b: f => { const ms = months(), g = f.filter(isDeceasedDonor); return cols(ms.map(m => m.label), ms.map(m => inMonth(g, m).length), { color: C.teal, note: 'Past cases included · * to date' }); }, e: NO_DONOR },
+      { t: 'Organs retrieved', b: f => { const g = f.filter(c => isDeceasedDonor(c) && v9Arr(c.organs).length); return bars(rank(tally(g, c => v9Arr(c.organs))), { of: g.length, color: '#2E7D32', note: 'Share of the ' + n(g.length, 'donors') + ' with organs recorded' }); }, e: 'No organs recorded in this filter' },
+      { t: 'Kinds of organ per donor', b: f => { const g = f.filter(c => isDeceasedDonor(c) && v9Arr(c.organs).length), k = c => Math.min(4, v9Arr(c.organs).length); return bars([1, 2, 3, 4].map(i => [i === 4 ? '4 or more' : String(i), g.filter(c => k(c) === i).length]), { of: g.length, color: C.blue, note: 'Two kidneys count as one kind' }); }, e: 'No organs recorded in this filter' },
+      { t: 'Donor inotropes on arrival', b: f => { const g = f.filter(c => isDeceasedDonor(c) && v9Arr(c.arrivalInotropes).length); return bars(rank(tally(g, c => v9Arr(c.arrivalInotropes))), { of: g.length, color: C.purple, greys: ['None'], note: n(g.length, 'donors') + ' with an answer, since v9.12' }); }, e: 'Fills up from v9.12 on' },
+      { t: 'Events during retrieval', b: f => { const g = f.filter(c => isDeceasedDonor(c) && v9Arr(c.donorEvents).length); return bars(rank(tally(g, c => v9Arr(c.donorEvents))), { of: g.length, color: C.red, greys: ['None'], note: n(g.length, 'donors') + ' with an answer' }); }, e: 'Fills up from v9.12 on' },
+      { t: 'Donor cases by anaesthetist', b: f => bars(rank(tally(f.filter(isDeceasedDonor), c => [c.doctor, c.secondAnaesthetist].filter(Boolean))).map(x => [shortDoc(x[0]), x[1]]), { color: C.amber, note: 'As first or second; a shared case counts for both' }), e: NO_DONOR }
     ] },
 
     { id: 'patients', icon: '🧑‍⚕️', title: 'Patient profile and case mix', charts: [
@@ -11441,6 +11652,7 @@ const D2 = (() => {
   const key = (s, i) => 'd2_' + s.id + '_' + i;
 
   /* ---------- tabs (v9.6): one part at a time, drawn when first opened ---------- */
+  const OWN_HEAD = ['optim', 'nora', 'critical', 'donor'];   // these draw their own figures above the charts
   const TABS = [['overview', '🏠', 'Overview'], ['optim', '🩸', 'Hb and HbA1c'], ['audit', '🔍', 'Audit'],
     ...SECTIONS.filter(s => s.id !== 'optim').map(s => [s.id, s.icon, { nora: 'NORA', monitoring: 'Monitoring', safety: 'Complications', patients: 'Patients', technique: 'Technique' }[s.id] || s.title.split(/,| and /)[0]]),
     ['transplant', '🫘', 'Transplant'], ['records', '📋', 'Records']];
@@ -11451,8 +11663,8 @@ const D2 = (() => {
     if (!host || host.dataset.built) return;
     host.dataset.built = '1';
     host.innerHTML = SECTIONS.map(s => `<section class="d2-sec" id="sec_${s.id}" data-tab="${s.id}">
-        <h2 class="d2-head">${s.icon} ${escapeHtml(s.id === 'optim' || s.id === 'nora' ? 'Charts' : s.title)}</h2>
-        ${s.id === 'optim' || s.id === 'nora' ? '' : `<div class="summary-grid" id="cards_${s.id}"></div>`}
+        <h2 class="d2-head">${s.icon} ${escapeHtml(OWN_HEAD.includes(s.id) ? 'Charts' : s.title)}</h2>
+        ${OWN_HEAD.includes(s.id) ? '' : `<div class="summary-grid" id="cards_${s.id}"></div>`}
         <div class="chart-grid">${s.charts.map((c, i) => `<div class="chart-card" id="card_${key(s, i)}"><h3>${escapeHtml(c.t)}</h3>
           <div class="chart-wrap"><canvas role="img" aria-label="${escapeAttr(c.t)}"></canvas></div><div class="chart-empty"></div>
           <button type="button" class="chart-more hidden" data-sec="${s.id}" data-i="${i}"></button><div class="chart-note"></div></div>`).join('')}</div>
@@ -11465,7 +11677,7 @@ const D2 = (() => {
     jump.innerHTML = TABS.map(t => `<button type="button" data-go="${t[0]}">${t[1]} ${escapeHtml(t[2])}</button>`).join('');
     jump.addEventListener('click', e => { const b = e.target.closest('button'); if (b) showTab(b.dataset.go, true); });
     // "Show cases" buttons and case links, in the Hb / HbA1c and Audit tabs
-    ['optimPanel', 'auditPanel', 'noraPanel'].forEach(id => document.getElementById(id).addEventListener('click', e => {
+    ['optimPanel', 'auditPanel', 'noraPanel', 'criticalPanel', 'donorPanel'].forEach(id => document.getElementById(id).addEventListener('click', e => {
       const c = e.target.closest('.chk-link'), b = e.target.closest('[data-list]');
       if (c) openCaseModal(c.dataset.id);
       if (!b) return;
@@ -11494,6 +11706,8 @@ const D2 = (() => {
     if (id === 'optim') await step('Hb and HbA1c', optim);
     if (id === 'audit') { await step('audit', audit); await step('quality panel', renderQualityPanel); }
     if (id === 'nora') await step('NORA', nora);
+    if (id === 'critical') await step('critical care', critical);
+    if (id === 'donor') await step('organ donors', donors);
     if (id === 'activity') await step('second anaesthetist panel', renderSecondAnaesthetistPanel);
     if (id === 'transplant') await step('transplant panel', renderKtPanel);
     if (id === 'records') {
@@ -11535,7 +11749,7 @@ const D2 = (() => {
   const OK = '#00897B', LOW = '#E3A008', MID = '#D9630B', BAD = '#B3261E', MISS = '#B0BEC5';
   function optim() {
     const host = document.getElementById('optimPanel'), f = filteredCases || [];
-    Object.keys(lists).filter(k => k[0] !== 'a').forEach(k => delete lists[k]);
+    Object.keys(lists).filter(k => k[0] !== 'a' && !k.includes('_')).forEach(k => delete lists[k]);
     // One strip of categories: [label, colour, cases, sub-label]; tap a row to list its cases
     const strip = (id, rows, show) => { const N = rows.reduce((s, r) => s + (r[4] ? 0 : r[2].length), 0);   // r[4]: listed, but not part of the percentages
       return `<div class="hx-strip" aria-hidden="true">${rows.filter(r => r[2].length).map(r => `<span style="flex:${r[2].length} 0 0;background:${r[1]}"></span>`).join('')}</div>` +
@@ -11700,6 +11914,7 @@ const D2 = (() => {
       ['Block: drug', blk, bd('drug')], ['Block: volume', blk, bd('volume')], ['Block: concentration', blk, bd('conc')], ['Block: side', blk, bd('side')], ['Block: timing', blk, bd('timing')],
       ['Block: ultrasound or landmark', blk, has('blockGuidance')],
       ['Linked to a condition or event'],
+      ['Critically ill: Yes or No (from ICU or ASA IV–V, v9.12 on)', critAsked, has('critIll')], ['Organs retrieved (deceased donors, v9 on)', c => isV9(c) && isDeceasedDonor(c), c => v9Arr(c.organs).length > 0],
       ['HbA1c or “Not done” (diabetic patients, v9.6 on)', c => atLeast(c, 9, 6) && diabAsked(c), c => c.hba1c != null || c.hba1cNotDone === 'Yes'],
       ['HbA1c value (diabetic patients, v9 on)', c => isV9(c) && diabAsked(c), c => c.hba1c != null],
       ['Complication severity (v9 on)', c => isV9(c) && comps(c).length > 0, has('complicationSeverity')], ['Clavien–Dindo (surgical events, v9 on)', c => isV9(c) && v9Arr(c.surgicalComplications).length > 0, has('clavienDindo')],
@@ -11874,6 +12089,11 @@ const D2 = (() => {
           ${card('How I did them', 'Main technique', nC.length ? list(rank(tally(nC, noraTech)), nC.length) : '<div class="md-row">Outside-OT calls only.</div>', '#6A3FA0')}
           ${card('Latest', 'Newest first', nLast + '<button type="button" class="chart-more" data-nora="list">See all my NORA cases</button>', '#0B7C86')}
         </div>${nD.calls.length ? `<div class="md-note">Includes ${num(nD.calls.length)} from the Outside OT log, which also ${nD.calls.length === 1 ? 'counts' : 'count'} under My outside-OT work.</div>` : ''}</section>`);
+    // v9.12: my critically ill patients and organ donors; shown once there is one
+    const cAll = everMine.filter(c => isCrit(c) || isDeceasedDonor(c)), cNow = cAll.filter(inP), cIll = cNow.filter(isCrit);
+    const critHtml = !cAll.length ? '' : `<section class="md-nora md-crit" id="mdCrit"><h2 class="md-sec">🚑 My critically ill and donor cases</h2><div class="md-note">Same period, as first or second anaesthetist. Critical illness is recorded since v9.12.</div>
+      <div class="nr-figs nr-figs4">${[['Critically ill', cIll.length], ['Sepsis or septic shock', cIll.filter(CI_SEPTIC).length], ['On inotropes', cIll.filter(c => ciInotropes(c).length).length], ['Organ donors', cNow.filter(isDeceasedDonor).length]].map(([l, v]) => `<div><b>${num(v)}</b>${l}</div>`).join('')}</div>
+      ${card('Latest', 'Newest first', cNow.length ? cNow.slice().sort((a, b) => String(b.date).localeCompare(String(a.date))).slice(0, 4).map(c => `<div class="md-row"><b>${escapeHtml(isDeceasedDonor(c) ? 'Organ donor' + (v9Arr(c.organs).length ? ': ' + v9Arr(c.organs).join(', ') : '') : c.procedure || c.specialty || '')}</b><div class="md-dept">${escapeHtml([formatDate(c.date), isCrit(c) ? v9Arr(c.critReasons).join(', ') : '', ciInotropes(c).length ? 'on ' + ciInotropes(c).join(' + ').toLowerCase() : ''].filter(Boolean).join(' · '))}</div></div>`).join('') : `<div class="md-row">None in this period; ${num(cAll.length)} in all.</div>`, '#B3261E')}</section>`;
     // v9.9: my out-of-hours time. Overlapping cases count once; outside-OT calls are an estimate and stay separate
     const tMine = f.filter(ttSpan), tX = ttSplit(ttMerge(tMine.map(ttSpan))), tPast = tMine.filter(ttRanPast).length;
     const cOoh = calls.filter(ttCallIsOoh).length, cMin = ttSplit(calls.map(ttCallSpan).filter(Boolean)).ooh;
@@ -11898,6 +12118,7 @@ const D2 = (() => {
         ${card('My techniques', 'Main technique', N ? list(rank(tally(f, grp)), N) + `<div class="md-sub">Most frequent nerve blocks</div>` + (blocks.length ? list(top(blocks.reduce((m, b) => (m[b] = (m[b] || 0) + 1, m), {})), blocks.length) : '<div class="md-row">None in this period.</div>') : none, '#B45309')}
       </div>
       ${noraHtml}
+      ${critHtml}
       ${oohHtml}
       ${ocHtml}
       ${supHtml}
