@@ -3147,7 +3147,7 @@ table.data-table {
     <div class="login-logo">⚕</div>
     <div class="login-hospital">KIMS Hospital · Mahadevapura</div>
     <h1>Anaesthesia Department</h1>
-    <p class="sub">Case Registry &amp; Statistics <span style="opacity:0.6;">· v9.7</span></p>
+    <p class="sub">Case Registry &amp; Statistics <span style="opacity:0.6;">· v9.8</span></p>
     <label for="doctorSelect">Select your name</label>
     <select id="doctorSelect">
       <option value="">-- Choose doctor --</option>
@@ -3182,7 +3182,7 @@ table.data-table {
         <span class="nav-brand-icon">⚕</span>
         <div class="nav-brand-text">
           <span class="nav-brand-hospital">KIMS Mahadevapura</span>
-          <span class="nav-brand-name">Anaesthesia Registry <span style="opacity:0.55;font-weight:400;">v9.7</span></span>
+          <span class="nav-brand-name">Anaesthesia Registry <span style="opacity:0.55;font-weight:400;">v9.8</span></span>
         </div>
       </div>
       <button class="nav-btn" data-view="entry">✎ <span class="lbl-long">OT Case</span></button>
@@ -4468,6 +4468,11 @@ table.data-table {
               <div class="pill-grid" data-group="oc_senior">
                 <button type="button" class="pill small" data-val="Yes">Yes</button>
                 <button type="button" class="pill small" data-val="No">No</button>
+              </div>
+              <!-- v9.8: who was consulted. The name is saved in seniorConsulted in place of "Yes" -->
+              <div class="hidden" id="oc_seniorNameField" style="margin-top:10px;">
+                <label class="field-label" for="oc_seniorName">Who was consulted? <span class="req">*</span></label>
+                <select class="input" id="oc_seniorName"></select>
               </div>
             </div>
           </div>
@@ -6501,7 +6506,7 @@ async function submitCase(e) {
     drugErrorHarm, drugErrorReported, drugErrorNarrative,
     // v7 quality indicators
     qualityFlags, qualityFlagCount: qualityFlags.length, reflectiveNote,
-    registryVersion: 'v9.7',
+    registryVersion: 'v9.8',
     createdAt: new Date().toISOString()
   };
 
@@ -6819,6 +6824,9 @@ function initOnCallForm() {
   // earlier in DOMContentLoaded. We do not re-attach those here, otherwise
   // duplicate handlers fight each other and the sections appear unresponsive.
 
+  // v9.8: senior consulted → ask who
+  document.querySelector('[data-group="oc_senior"]').addEventListener('click', () => setTimeout(ocSyncSenior, 0));
+
   // Notes char count
   document.getElementById('oc_notes').addEventListener('input', e => {
     document.getElementById('oc_charCount').textContent = e.target.value.length;
@@ -6827,6 +6835,20 @@ function initOnCallForm() {
   // Form submit
   document.getElementById('oncallForm').addEventListener('submit', submitOnCall);
 }
+
+// v9.8: seniorConsulted holds a name, "Yes" (older entries, or someone not on the list), "No" or nothing
+const OC_SENIOR_OTHER = 'Yes';
+function ocSyncSenior() {
+  const on = getGroupValue('oc_senior') === 'Yes', sel = document.getElementById('oc_seniorName');
+  document.getElementById('oc_seniorNameField').classList.toggle('hidden', !on);
+  const keep = on ? sel.value : '';
+  const names = ACTIVE_DOCTORS.map(d => d.name).filter(n => !currentUser || n !== currentUser.name);
+  sel.innerHTML = '<option value="">-- Select --</option>' + names.map(n => `<option value="${escapeAttr(n)}">${escapeHtml(n)}</option>`).join('') +
+    `<option value="${OC_SENIOR_OTHER}">Someone else (not on this list)</option>`;
+  sel.value = keep;
+}
+function ocSeniorYes(e) { return !!e.seniorConsulted && e.seniorConsulted !== 'No'; }
+function ocSeniorText(e) { return e.seniorConsulted === 'Yes' ? 'Yes, name not recorded' : (e.seniorConsulted || ''); }
 
 // --- Set group value programmatically ---
 function setGroupValue(groupName, value) {
@@ -6974,6 +6996,8 @@ async function submitOnCall(e) {
   if (!urgency) missing.push('Urgency');
   if (!timeSpent) missing.push('Time spent');
   if (!outcome) missing.push('Outcome');
+  const senior = getGroupValue('oc_senior') || '', seniorName = document.getElementById('oc_seniorName').value;
+  if (senior === 'Yes' && !seniorName) missing.push('Who was consulted');
   if (missing.length) {
     alert('Please fill: ' + missing.join(', '));
     return;
@@ -6996,7 +7020,7 @@ async function submitOnCall(e) {
     urgency,
     timeOfDayBand: getGroupValue('oc_band') || '',
     calledBy: document.getElementById('oc_calledBy').value || '',
-    seniorConsulted: getGroupValue('oc_senior') || '',
+    seniorConsulted: senior === 'Yes' ? seniorName : senior,
     timeSpent,
     outcome,
     notes: document.getElementById('oc_notes').value.trim()
@@ -7043,6 +7067,7 @@ function resetOnCallForm() {
   ['oc_callType','oc_sex','oc_urgency','oc_band','oc_senior','oc_timeSpent','oc_outcome'].forEach(g => {
     document.querySelectorAll(`[data-group="${g}"] button`).forEach(b => b.classList.remove('on'));
   });
+  ocSyncSenior();
   document.getElementById('oc_wardDetailsField').classList.add('hidden');
   document.getElementById('oc_proceduralField').classList.add('hidden');
   document.getElementById('oc_nonProcField').classList.add('hidden');
@@ -7121,6 +7146,7 @@ function renderMyOnCall() {
         ${e.patientInitials ? `<div class="detail-row"><div class="k">Patient</div><div class="v">${escapeHtml(e.patientInitials)}${e.patientAge ? ' (' + e.patientAge + 'y' + (e.patientSex ? ' ' + e.patientSex : '') + ')' : ''}</div></div>` : ''}
         ${e.urgency ? `<div class="detail-row"><div class="k">Urgency</div><div class="v">${escapeHtml(e.urgency)}</div></div>` : ''}
         ${e.calledBy ? `<div class="detail-row"><div class="k">Called by</div><div class="v">${escapeHtml(e.calledBy)}</div></div>` : ''}
+        ${ocSeniorYes(e) ? `<div class="detail-row"><div class="k">Senior consulted</div><div class="v">${escapeHtml(ocSeniorText(e))}</div></div>` : ''}
         <div class="detail-row"><div class="k">Outcome</div><div class="v">${escapeHtml(e.outcome || '')}</div></div>
         ${e.notes ? `<div class="detail-row"><div class="k">Notes</div><div class="v">${escapeHtml(e.notes)}</div></div>` : ''}
       </div>
@@ -7445,7 +7471,7 @@ function renderOcCh11() {
 }
 function renderOcCh12() {
   const k = ['Yes', 'No', 'Not recorded'];
-  ocColumns('ocCh12', k, k.map(x => filteredOnCallEntries.filter(e => (e.seniorConsulted || 'Not recorded') === x).length), ['#00897B', '#1E5A9F', '#B0BEC5']);
+  ocColumns('ocCh12', k, k.map(x => filteredOnCallEntries.filter(e => (ocSeniorYes(e) ? 'Yes' : e.seniorConsulted || 'Not recorded') === x).length), ['#00897B', '#1E5A9F', '#B0BEC5']);
 }
 
 // On-Call data table
@@ -11159,6 +11185,13 @@ const D2 = (() => {
     const ocTrend = `<div class="md-months">${oc6.map((m, i) => `<div><b>${num(ocM[i])}</b><i style="height:${Math.max(2, Math.round(ocM[i] / ocX * 80))}px"></i>${escapeHtml(m.label)}</div>`).join('')}</div>`;
     const recent = calls.slice().sort((a, b) => (String(b.date) + b.callTime).localeCompare(String(a.date) + a.callTime)).slice(0, 4)
       .map(e => `<div class="md-row"><b>${escapeHtml(act(e))}</b><div class="md-dept">${escapeHtml([formatDate(e.date), e.callTime, e.location, e.timeSpent].filter(Boolean).join(' · '))}</div></div>`).join('');
+    // v9.8: calls by colleagues where I was the senior consulted. The server sends them without patient details
+    const supAll = (allOnCallEntries || []).filter(e => e.seniorConsulted === me && e.doctor !== me), sup = supAll.filter(inP);
+    const supRows = sup.slice().sort((a, b) => (String(b.date) + b.callTime).localeCompare(String(a.date) + a.callTime)).slice(0, 6)
+      .map(e => `<div class="md-row"><b>${escapeHtml(act(e))}</b><div class="md-dept">${escapeHtml([formatDate(e.date), e.callTime, e.location, e.urgency, 'called by ' + e.doctor].filter(Boolean).join(' · '))}</div></div>`).join('');
+    const supHtml = !supAll.length ? '' : `<div class="md-grid" id="mdSenior">${card('Colleagues I supported', 'Outside-OT calls where I was the senior consulted, same period. Not counted in my own calls.',
+      `<div class="md-figs" style="margin-bottom:10px;"><div><b>${num(sup.length)}</b>${sup.length === 1 ? 'Call' : 'Calls'}</div><div><b>${num(sup.filter(e => /Urgent|Emergency/.test(e.urgency)).length)}</b>Urgent or emergency</div></div>` +
+      (sup.length ? '<div class="md-sub">Latest</div>' + supRows : `<div class="md-row">None in this period; ${num(supAll.length)} in all.</div>`), '#00796B')}</div>`;
     const ocHtml = `<h2 class="md-sec" id="mdOutside">☎ My outside-OT work</h2>` + (!allCalls.length
       ? '<div class="md-note md-oc-none">No outside-OT calls logged under your name yet. Add them under Outside OT and they will appear here.</div>'
       : !calls.length ? `<div class="md-note md-oc-none">No outside-OT calls in this period. You have ${num(allCalls.length)} in all; the last was on ${escapeHtml(formatDate(allCalls.map(e => e.date).sort().pop()))}. <button type="button" class="chart-more" data-oc="all">Show all periods</button></div>`
@@ -11185,6 +11218,7 @@ const D2 = (() => {
         ${card('My techniques', 'Main technique', N ? list(rank(tally(f, grp)), N) + `<div class="md-sub">Most frequent nerve blocks</div>` + (blocks.length ? list(top(blocks.reduce((m, b) => (m[b] = (m[b] || 0) + 1, m), {})), blocks.length) : '<div class="md-row">None in this period.</div>') : none, '#B45309')}
       </div>
       ${ocHtml}
+      ${supHtml}
       ${depHtml}
       <h2 class="md-sec">🔍 Audit corner</h2>
       <div class="md-note">For learning and better records, not for ranking anyone.</div>
