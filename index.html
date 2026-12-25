@@ -2925,10 +2925,12 @@ table.data-table {
 
 .btn.btn-sm { padding: 6px 12px; font-size: 12px; }
 
-/* v9: HbA1c box (inside the Endocrine comorbidity group) */
-.hba1c-box { margin-top: 10px; padding: 10px 12px; border-radius: var(--radius-sm); background: #F5FBFA; border: 1.5px solid var(--teal-light); }
+/* v9.6: HbA1c, below pre-op Hb */
 .hba1c-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.hba1c-row .input { max-width: 110px; padding: 8px; }
+.hba1c-row .input { max-width: 120px; }
+#hba1cField:not(.ask) .hba1c-nd { display: none; }
+#hba1cField.hb-missing { outline: 2px solid var(--danger); outline-offset: 6px; border-radius: var(--radius-sm); }
+#hba1cField.ask .opt { color: #8A5A00; font-weight: 700; }
 .hba1c-unit { font-weight: 700; color: var(--teal-dark); }
 .hba1c-hint { font-size: 12px; color: var(--teal-dark); }
 .hba1c-hint.high { color: #B26A00; font-weight: 600; }
@@ -2993,22 +2995,71 @@ table.data-table {
 .dash-jump button { flex: none; padding: 8px 13px; border-radius: 999px; border: 1px solid var(--border); background: #fff; color: var(--navy);
   font: 600 12.5px 'DM Sans', sans-serif; cursor: pointer; }
 .dash-jump button:hover { border-color: var(--teal); color: var(--teal-dark); }
-.d2-sec, #qualityPanel, #ktPanel, #dataPanel, #allCasesCard { scroll-margin-top: 116px; }
-.d2-head { width: 100%; display: flex; align-items: center; gap: 10px; padding: 12px 2px; margin-bottom: 8px; background: none; border: 0;
-  border-bottom: 2px solid #E0E6ED; color: var(--navy); font: 700 17px 'DM Sans', sans-serif; text-align: left; cursor: pointer; }
-.d2-count { margin-left: auto; font-size: 12px; font-weight: 500; color: var(--text-muted); }
-.d2-chev { transition: transform 0.2s; color: var(--text-muted); }
-.d2-sec.closed .d2-chev { transform: rotate(-90deg); }
-.d2-sec.closed .chart-grid { display: none; }
+.dash-jump button[aria-pressed="true"] { background: var(--navy); border-color: var(--navy); color: #fff; }
+.d2-head { padding: 6px 2px 10px; margin-bottom: 12px; border-bottom: 2px solid #E0E6ED; color: var(--navy); font: 700 17px 'DM Sans', sans-serif; }
 .d2-sec .chart-card { min-height: 0; }
 .d2-sec .chart-card .chart-wrap { flex: none; min-height: 0; }
 .d2-sec .chart-card canvas { position: absolute; inset: 0; }
-.d2-sec .chart-card.is-empty .chart-wrap { display: none; }
-.d2-sec .chart-empty { font-size: 13px; color: var(--text-muted); }
-.d2-sec .chart-card.is-empty .chart-empty { padding: 22px 0; }
+.d2-sec .chart-card.is-empty { display: none; }
 .d2-sec .chart-note { margin-top: auto; padding-top: 8px; min-height: 0; }
-.d2-num { display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 20px; padding: 0 5px; margin-right: 7px; border-radius: 6px;
-  background: #E6F2F1; color: var(--teal-dark); font-size: 11px; font-weight: 700; }
+.d2-none { font-size: 12.5px; color: var(--text-muted); margin: -8px 2px 20px; }
+/* v9.6: tabs, Hb and HbA1c, audit */
+.tab-off, #ktPanel:not(.hidden) + .tab-note { display: none; }
+#view-dashboard.print-all .tab-off:not(.tab-note) { display: revert; }
+#view-dashboard.print-all .summary-grid.tab-off { display: grid; }
+.tab-note { padding: 28px 4px; color: var(--text-muted); font-size: 14px; }
+.flt-now { font-weight: 500; font-size: 12.5px; opacity: 0.85; margin-left: 6px; }
+.hx-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; margin-bottom: 20px; }
+@media (min-width: 900px) { .hx-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.hx-card, .au-card { background: #fff; border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 16px; box-shadow: var(--shadow-sm); }
+.au-card { margin-bottom: 20px; }
+.hx-card h3 { font-size: 16px; color: var(--navy); margin-bottom: 10px; }
+.hx-card h4 { font-size: 14px; color: var(--navy); margin: 18px 0 8px; }
+.hx-big { display: flex; align-items: center; gap: 14px; font-size: 13px; color: var(--text-muted); line-height: 1.4; }
+.hx-big b { font-size: 40px; line-height: 1; color: var(--navy); white-space: nowrap; }
+.hx-big small { font-size: 16px; font-weight: 600; margin-left: 4px; }
+.hx-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 12px 0; }
+.hx-facts div { background: #F4F7FA; border-radius: var(--radius-sm); padding: 8px; font-size: 12px; color: var(--text-muted); }
+.hx-facts b { display: block; font-size: 14px; color: var(--text); }
+.hx-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+.hx-table th { text-align: left; font-size: 12px; color: var(--text-muted); font-weight: 600; padding: 4px 0; }
+.hx-table td { padding: 6px 0; border-top: 1px solid var(--border); }
+.hx-strip { display: flex; gap: 2px; height: 16px; margin-bottom: 6px; }
+.hx-strip span { border-radius: 3px; min-width: 4px; }
+.hx-row { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 5px 4px; background: none; border: 0; border-top: 1px solid var(--border);
+  font: 500 14px 'DM Sans', sans-serif; color: var(--text); text-align: left; cursor: pointer; }
+.hx-row:disabled { cursor: default; color: var(--text); }
+.hx-row:not(:disabled):hover, .hx-row[aria-expanded="true"] { background: #F0F7F6; }
+.hx-row i { flex: none; width: 12px; height: 12px; border-radius: 3px; }
+.hx-row span { flex: 1; }
+.hx-row small { display: block; font-size: 12px; color: var(--text-muted); }
+.hx-row b { font-size: 16px; }
+.hx-row em { font-style: normal; width: 42px; text-align: right; color: var(--text-muted); }
+.hx-none { font-size: 13.5px; color: var(--text); background: #FFF8E1; border-radius: var(--radius-sm); padding: 10px 12px; }
+.hx-foot { font-size: 12px; color: var(--text-muted); margin-top: 8px; }
+.cl-box:not(:empty) { margin-top: 10px; padding: 12px; background: #F4F7FA; border-radius: var(--radius-sm); }
+.cl-box .chk-link { background: #fff; text-align: left; }
+.cl-title { font-size: 13px; font-weight: 700; color: var(--navy); margin-bottom: 8px; }
+.au-intro { font-size: 13.5px; color: var(--text); margin-bottom: 6px; }
+.au-group { font-size: 14px; color: var(--teal-dark); margin: 18px 0 2px; }
+.au-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 14px; align-items: center; padding: 13px 0; border-top: 1px solid var(--border); }
+.au-name b { display: block; font-size: 14.5px; color: var(--text); }
+.au-name span { font-size: 12.5px; color: var(--text-muted); }
+.au-st { display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 700; }
+.au-st i { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; border-radius: 50%; color: #fff; font-style: normal; font-size: 11px; }
+.au-bar { position: relative; grid-column: 1 / -1; height: 8px; border-radius: 4px; background: #E6ECF2; }
+.au-bar i { display: block; height: 100%; border-radius: 4px; }
+.au-bar u { position: absolute; top: -3px; width: 3px; height: 14px; margin-left: -1px; border-radius: 2px; background: var(--navy); }
+.au-figs { grid-column: 1 / -1; display: grid; grid-template-columns: 1.15fr 1.45fr 0.6fr; gap: 10px; font-size: 13px; color: var(--text); }
+.au-figs small { display: block; font-size: 11.5px; color: var(--text-muted); }
+.au-row .chart-more { grid-column: 1 / -1; min-height: 40px; align-self: center; justify-self: start; margin: 0; }
+.cl-box:empty { display: none; }
+.au-row .cl-box { grid-column: 1 / -1; margin: 0; }
+@media (min-width: 900px) {
+  .au-row { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) 330px 136px 190px; }
+  .au-row .au-bar, .au-row .au-figs, .au-row .chart-more, .au-all { grid-column: auto; }
+  .au-bar { order: 1; } .au-figs { order: 2; } .au-st { order: 3; } .au-row .chart-more, .au-all { order: 4; } .cl-box { order: 5; }
+}
 .chart-more { align-self: flex-start; margin-top: 6px; padding: 5px 10px; border: 1px solid var(--border); border-radius: 999px; background: #fff;
   color: var(--teal-dark); font: 600 12px 'DM Sans', sans-serif; cursor: pointer; }
 .cmp-intro { padding: 10px 16px 0; font-size: 13px; color: var(--text-muted); }
@@ -3022,7 +3073,7 @@ table.data-table {
 .chk-why { font-size: 12.5px; color: var(--text-muted); margin: 3px 0 7px; }
 .chk-link { margin: 0 6px 6px 0; padding: 5px 10px; border: 1px solid var(--border); border-radius: 999px; background: #F5FBFA; color: var(--teal-dark);
   font: 600 12px 'DM Sans', sans-serif; cursor: pointer; }
-@media print { .dash-jump, .chart-more, .d2-chev { display: none !important; } .d2-head { break-after: avoid; } }
+@media print { .dash-jump, .chart-more, .cl-box, .au-all { display: none !important; } .d2-head { break-after: avoid; } }
 .chart-note { font-size: 11.5px; color: var(--text-muted); margin-top: 6px; min-height: 14px; }
 
 /* v9.3: personal mini dashboard (My Cases page) */
@@ -3091,7 +3142,7 @@ table.data-table {
     <div class="login-logo">⚕</div>
     <div class="login-hospital">KIMS Hospital · Mahadevapura</div>
     <h1>Anaesthesia Department</h1>
-    <p class="sub">Case Registry &amp; Statistics <span style="opacity:0.6;">· v9.5</span></p>
+    <p class="sub">Case Registry &amp; Statistics <span style="opacity:0.6;">· v9.6</span></p>
     <label for="doctorSelect">Select your name</label>
     <select id="doctorSelect">
       <option value="">-- Choose doctor --</option>
@@ -3126,7 +3177,7 @@ table.data-table {
         <span class="nav-brand-icon">⚕</span>
         <div class="nav-brand-text">
           <span class="nav-brand-hospital">KIMS Mahadevapura</span>
-          <span class="nav-brand-name">Anaesthesia Registry <span style="opacity:0.55;font-weight:400;">v9.5</span></span>
+          <span class="nav-brand-name">Anaesthesia Registry <span style="opacity:0.55;font-weight:400;">v9.6</span></span>
         </div>
       </div>
       <button class="nav-btn" data-view="entry">✎ <span class="lbl-long">OT Case</span></button>
@@ -3340,15 +3391,6 @@ table.data-table {
                 <div class="chk-group">
                   <div class="chk-group-title">⚖ Endocrine / Metabolic</div>
                   <div class="chk-grid" id="grp-cmb-endo"></div>
-                  <!-- v9: HbA1c — appears when Diabetes mellitus is ticked -->
-                  <div class="hba1c-box hidden" id="hba1cField">
-                    <label class="field-label" for="f_hba1c" style="font-size:12px;">HbA1c <span class="opt">(if available)</span></label>
-                    <div class="hba1c-row">
-                      <input type="number" class="input" id="f_hba1c" min="3" max="20" step="0.1" placeholder="e.g. 7.4" inputmode="decimal" />
-                      <span class="hba1c-unit">%</span>
-                      <span class="hba1c-hint" id="hba1cHint"></span>
-                    </div>
-                  </div>
                 </div>
                 <div class="chk-group">
                   <div class="chk-group-title">🫀 Renal</div>
@@ -3387,6 +3429,19 @@ table.data-table {
                 <button type="button" class="hb-nd" id="hbNotDoneBtn" aria-pressed="false">Not done</button>
               </div>
               <div class="hb-msg" id="hbMsg" role="alert"></div>
+            </div>
+
+            <!-- v9.6: HbA1c for any patient (before, only when Diabetes mellitus was ticked) -->
+            <div class="field" id="hba1cField">
+              <label class="field-label" for="f_hba1c">HbA1c <span class="req hba1c-nd">*</span> <span class="opt" id="hba1cOpt">(if available, any patient)</span></label>
+              <div class="hba1c-row">
+                <input type="number" class="input" id="f_hba1c" min="3" max="20" step="0.1" placeholder="e.g. 7.4" inputmode="decimal" />
+                <span class="hba1c-unit">%</span>
+                <span class="hb-or hba1c-nd">or</span>
+                <button type="button" class="hb-nd hba1c-nd" id="hba1cNotDoneBtn" aria-pressed="false">Not done</button>
+                <span class="hba1c-hint" id="hba1cHint" role="status"></span>
+              </div>
+              <div class="hb-msg" id="hba1cMsg" role="alert"></div>
             </div>
 
             <div class="field">
@@ -4732,44 +4787,11 @@ table.data-table {
       </div>
     </div>
 
-    <!-- ============ v9: LAST 24 HOURS (top of the dashboard; ignores the filters) ============ -->
-    <div class="table-card last24-card" id="last24Card">
-      <div class="table-head last24-head">
-        <div>
-          <h3>🕒 Cases entered in the last 24 hours</h3>
-          <div class="last24-window" id="last24Window"></div>
-        </div>
-        <div class="pill-grid last24-toggle" data-group="last24Mode">
-          <button type="button" class="pill small on" data-val="rolling">Rolling 24 h</button>
-          <button type="button" class="pill small" data-val="handover">Since 08:00 handover</button>
-        </div>
-      </div>
-      <div class="last24-kpis" id="last24Kpis"></div>
-      <div class="table-wrap">
-        <table class="data-table" id="last24Table">
-          <thead>
-            <tr>
-              <th>Entered</th><th>Case date</th><th>Anaesthetist</th><th>Specialty</th><th>Procedure</th>
-              <th>Anaesthesia</th><th>ASA</th><th>E/E</th><th>Duration</th><th>Flags</th>
-            </tr>
-          </thead>
-          <tbody></tbody>
-        </table>
-      </div>
-      <details class="last24-who">
-        <summary>Per-anaesthetist summary for this window</summary>
-        <div class="table-wrap">
-          <table class="data-table" id="last24WhoTable">
-            <thead><tr><th>Anaesthetist</th><th>Total</th><th>As 1st</th><th>As 2nd</th><th>Emergencies</th><th>Hours</th></tr></thead>
-            <tbody></tbody>
-          </table>
-        </div>
-      </details>
-    </div>
-
-    <div class="filter-bar open" id="filterBar">
+    <!-- v9.6: one tab at a time; only the open tab is drawn. Tabs are built by the D2 module -->
+    <nav class="dash-jump" id="dashJump" aria-label="Dashboard sections"></nav>
+    <div class="filter-bar" id="filterBar">
       <button type="button" class="filter-head" id="filterHeadBtn">
-        <span>☷ Filters</span>
+        <span>☷ Filters <span id="filterNow" class="flt-now"></span></span>
         <span class="chevron">▶</span>
       </button>
       <div class="filter-body">
@@ -4809,13 +4831,49 @@ table.data-table {
       </div>
     </div>
 
-    <!-- v9.2: headline cards, jump bar and chart sections are built by the D2 module -->
-    <div class="summary-grid" id="summaryGrid"></div>
-    <nav class="dash-jump" id="dashJump" aria-label="Dashboard sections"></nav>
+    <!-- ============ v9: LAST 24 HOURS (top of the dashboard; ignores the filters) ============ -->
+    <div class="table-card last24-card" id="last24Card" data-tab="overview">
+      <div class="table-head last24-head">
+        <div>
+          <h3>🕒 Cases entered in the last 24 hours</h3>
+          <div class="last24-window" id="last24Window"></div>
+        </div>
+        <div class="pill-grid last24-toggle" data-group="last24Mode">
+          <button type="button" class="pill small on" data-val="rolling">Rolling 24 h</button>
+          <button type="button" class="pill small" data-val="handover">Since 08:00 handover</button>
+        </div>
+      </div>
+      <div class="last24-kpis" id="last24Kpis"></div>
+      <div class="table-wrap">
+        <table class="data-table" id="last24Table">
+          <thead>
+            <tr>
+              <th>Entered</th><th>Case date</th><th>Anaesthetist</th><th>Specialty</th><th>Procedure</th>
+              <th>Anaesthesia</th><th>ASA</th><th>E/E</th><th>Duration</th><th>Flags</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <details class="last24-who">
+        <summary>Per-anaesthetist summary for this window</summary>
+        <div class="table-wrap">
+          <table class="data-table" id="last24WhoTable">
+            <thead><tr><th>Anaesthetist</th><th>Total</th><th>As 1st</th><th>As 2nd</th><th>Emergencies</th><th>Hours</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </details>
+    </div>
+
+    <!-- v9.2: headline cards and chart sections are built by the D2 module -->
+    <div class="summary-grid" id="cards_overview" data-tab="overview"></div>
+    <div id="optimPanel" data-tab="optim"></div>
+    <div id="auditPanel" data-tab="audit"></div>
     <div id="dashSections"></div>
 
     <!-- v4: Second Anaesthetist panel -->
-    <div class="table-card">
+    <div class="table-card" data-tab="activity">
       <div class="table-head">
         <h3>👥 Second Anaesthetist Contributions</h3>
       </div>
@@ -4838,7 +4896,7 @@ table.data-table {
     </div>
 
     <!-- ============ v7: QUALITY INDICATORS PANEL ============ -->
-    <div id="qualityPanel">
+    <div id="qualityPanel" data-tab="audit">
       <div class="quality-banner">
         <div class="quality-banner-title">🎯 Quality Indicators</div>
         <div class="quality-banner-sub">Departmental quality markers — for learning and monthly review, not for ranking individuals.</div>
@@ -4890,7 +4948,7 @@ table.data-table {
     </div>
 
     <!-- ============ v9: KIDNEY TRANSPLANT PROGRAMME PANEL (mirrors Ecity v4.7) ============ -->
-    <div class="table-card hidden" id="ktPanel" style="margin-bottom:20px;">
+    <div class="table-card hidden" id="ktPanel" data-tab="transplant" style="margin-bottom:20px;">
       <div class="table-head kt-panel-head">
         <h3>🫘 Kidney Transplant Programme</h3>
         <div style="font-size:12px;color:var(--text-muted);" id="ktPanelMeta"></div>
@@ -4948,8 +5006,10 @@ table.data-table {
       </div>
     </div>
 
+    <div class="tab-note" data-tab="transplant">No kidney transplants or donor retrievals in this filter.</div>
+
     <!-- ============ v9.2: IS THE DATA COMING? ============ -->
-    <div class="table-card" id="dataPanel">
+    <div class="table-card" id="dataPanel" data-tab="records">
       <div class="table-head"><h3>📋 Is the data coming?</h3></div>
       <div class="cmp-intro">How often each field is filled in, counting only the cases where it applies. The status uses the last 30 days when there are at least 5 such cases. “v9 on” means the field was added in that version.</div>
       <div class="table-wrap" style="max-height:none;">
@@ -4959,13 +5019,13 @@ table.data-table {
         </table>
       </div>
     </div>
-    <div class="table-card">
+    <div class="table-card" data-tab="records">
       <div class="table-head"><h3>🔎 Records to check</h3></div>
       <div class="cmp-intro">Entries that look incomplete or inconsistent. Tap one to open the case. Corrections are made in the Google Sheet.</div>
       <div id="dataChecks" class="chk-wrap"></div>
     </div>
 
-    <div class="table-card" id="allCasesCard">
+    <div class="table-card" id="allCasesCard" data-tab="records">
       <div class="table-head">
         <h3>All Cases (<span id="tableCount">0</span>)</h3>
         <div class="export-row">
@@ -6224,12 +6284,15 @@ async function submitCase(e) {
   // v9.1: pre-op Hb — a value or "Not done"
   const hb = hbCollect();
   if (hb.missing) missing.push('Pre-op Hb (value or Not done)');
+  const a1cMiss = a1cMissing();   // v9.6: diabetic patients
+  if (a1cMiss) missing.push('HbA1c (value or Not done)');
 
   if (missing.length) {
     showToast('Missing: ' + missing.join(', '), true);
     const basics = document.querySelector('[data-section="basics"]');
     if (!basics.classList.contains('open')) basics.querySelector('.accordion-head').click();
     if (hb.missing) hbShowProblem('Enter the Hb, or tap Not done', missing.length === 1);
+    if (a1cMiss) a1cShowProblem(missing.length === 1);
     return;
   }
   if (hb.error) { showToast(hb.error, true); hbShowProblem(hb.error, true); return; }
@@ -6420,7 +6483,7 @@ async function submitCase(e) {
     isKidneyTransplant, ktRef,
     // v9: other additions
     dualTechnique: v9.dualTechnique, postopDispo: v9.postopDispo,
-    exPremature: v9.exPremature, pcaWeeks: v9.pcaWeeks, hba1c: v9.hba1c,
+    exPremature: v9.exPremature, pcaWeeks: v9.pcaWeeks, hba1c: v9.hba1c, hba1cNotDone: v9.hba1cNotDone,
     transfusionProducts: v9.transfusionProducts, transfusionUnits: v9.transfusionUnits,
     clavienDindo: v9.clavienDindo, complicationSeverity: v9.complicationSeverity,
     // v9.1: pre-op Hb (g/dL) or "Not done"
@@ -6433,7 +6496,7 @@ async function submitCase(e) {
     drugErrorHarm, drugErrorReported, drugErrorNarrative,
     // v7 quality indicators
     qualityFlags, qualityFlagCount: qualityFlags.length, reflectiveNote,
-    registryVersion: 'v9.5',
+    registryVersion: 'v9.6',
     createdAt: new Date().toISOString()
   };
 
@@ -8011,13 +8074,8 @@ function renderDashboard() {
   step('specialty filter',          () => refreshSpecialtyFilter());
   step('apply filters',             () => applyFilters());
   step('summary cards',             () => renderSummary());
-  step('charts',                    () => renderCharts());
-  step('data table',                () => renderDataTable());
-  step('second anaesthetist panel', () => renderSecondAnaesthetistPanel());
-  step('quality panel',             () => renderQualityPanel());
-  // v9.2: the completeness table and checks need the graft follow-ups, which the transplant panel loads
-  step('transplant panel',          () => { Promise.resolve(renderKtPanel()).catch(err => console.error('[Dashboard] transplant panel failed:', err))
-    .then(() => { step('data completeness', () => renderCompleteness()); step('data checks', () => D2.checks()); }); });
+  step('open tab',                  () => D2.render());   // v9.6: the other tabs are drawn when opened
+  step('filter summary',            () => D2.filterNow());
   // v6 critical-incident panel is not built yet; call it only if it exists.
   if (typeof renderV6DashboardPanel === 'function') {
     step('critical incidents panel', () => renderV6DashboardPanel());
@@ -8296,7 +8354,9 @@ function exportCsv() {
     'TransfusionProducts','TransfusionUnits','ClavienDindo','ComplicationSeverity','PostopDisposition',
     ...KT_CSV_HEADERS,
     // v9.1 — appended last
-    'PreOpHb','PreOpHbNotDone'
+    'PreOpHb','PreOpHbNotDone',
+    // v9.6 — appended last
+    'AnaemiaGrade','HbA1cCategory','HbA1cNotDone'
   ];
   const fmtJson = (obj) => obj ? Object.entries(obj).filter(([,v]) => v != null && v !== '').map(([k,v]) => k + ':' + v).join('; ') : '';
   const rows = filteredCases.map(c => [
@@ -8333,7 +8393,8 @@ function exportCsv() {
     v9Arr(c.transfusionProducts).join('; '), c.transfusionUnits == null ? '' : c.transfusionUnits,
     c.clavienDindo || '', c.complicationSeverity || '', c.postopDispo || '',
     ...ktCsvValues(c),
-    c.preOpHb == null ? '' : c.preOpHb, c.preOpHbNotDone || ''
+    c.preOpHb == null ? '' : c.preOpHb, c.preOpHbNotDone || '',
+    D2.hbGrade(c) || '', D2.a1cCat(c) || '', c.hba1cNotDone || ''
   ]);
 
   const esc = v => {
@@ -8373,8 +8434,9 @@ function summariseBlockDetailsForCsv(details) {
   }).join(' | ');
 }
 
-function printReport() {
-  D2.openAll();   // v9.2: closed sections would print empty
+async function printReport() {
+  await D2.openAll();   // every tab is printed, not only the open one
+  window.addEventListener('afterprint', () => D2.closeAll(), { once: true });
   setTimeout(() => window.print(), 600);
 }
 
@@ -9739,7 +9801,7 @@ function ktCsvValues(c) {
      post-conceptual age.
    • Blood products, Clavien–Dindo, overall severity, PACU
      disposition.
-   • HbA1c box when "Diabetes mellitus" is ticked.
+   • HbA1c for any patient (v9.6; before, only when "Diabetes mellitus" was ticked).
    • Dashboard: last-24-hours panel at the top, extra KPIs,
      charts ㉔–㊱ and a data-completeness table.
    Earlier rows are never rewritten in the Sheet — v9Canonicalise
@@ -9758,7 +9820,18 @@ const TRANSFUSION_PRODUCTS = ['Packed red cells', 'Fresh frozen plasma', 'Platel
 const TRANSFUSION_TRIGGERS = ['Haemorrhage/coagulopathy', 'Vascular injury', 'Surgical site issue (bleeding/swab count)'];
 const DIABETES_COMORBS = ['Diabetes mellitus'];
 const CLAVIEN_GRADES = ['I', 'II', 'IIIa', 'IIIb', 'IVa', 'IVb', 'V'];
-const HBA1C_BANDS = ['< 7.0%', '7.0–8.4%', '8.5–9.9%', '≥ 10%', 'Not recorded'];
+/* v9.6: cut-offs in one place. Change a number here and the form, dashboard, audit and CSV follow.
+   Anaemia: WHO 2024, g/dL, adults: [any anaemia below, moderate below, severe below].
+   HbA1c %: prediabetes 5.7–6.4 and diabetes 6.5 (ADA); 8.5 = 69 mmol/mol, the UK CPOC limit for elective surgery. */
+const HB_CUT = { 'Men': [13, 11, 8], 'Women': [12, 11, 8], 'Pregnant women': [11, 10, 7] };
+const A1C_CUT = { pre: 5.7, diabetes: 6.5, target: 7.0, high: 8.5 };
+const A1C_KNOWN = ['Controlled', 'Above target', 'Uncontrolled'];
+const A1C_NEW = ['Normal', 'Prediabetes range', 'Diabetes range, not known diabetic'];
+function hba1cCat(pct, diabetic) {
+  if (pct == null) return '';
+  return diabetic ? A1C_KNOWN[pct < A1C_CUT.target ? 0 : pct < A1C_CUT.high ? 1 : 2]
+                  : A1C_NEW[pct < A1C_CUT.pre ? 0 : pct < A1C_CUT.diabetes ? 1 : 2];
+}
 // MDP's organ specialties set the case category for the anaesthetist
 const SPECIALTY_CATEGORY = {
   'Organ Retrieval (deceased donor)':   { cat: 'Organ retrieval (donor)' },
@@ -9789,13 +9862,6 @@ function v9DualTicked() {
   return Array.from(document.querySelectorAll('[data-dual]:checked')).map(c => c.getAttribute('data-dual'));
 }
 function hba1cMmolMol(pct) { return pct == null ? null : Math.round((pct - 2.15) * 10.929); }
-function hba1cBand(pct) {
-  if (pct == null) return 'Not recorded';
-  if (pct < 7) return '< 7.0%';
-  if (pct < 8.5) return '7.0–8.4%';
-  if (pct < 10) return '8.5–9.9%';
-  return '≥ 10%';
-}
 function v9IsDiabetic(c) { return v9Arr(c.comorbidities).some(x => DIABETES_COMORBS.includes(x)); }
 function v9IsV9(c) { return String(c.registryVersion || '').startsWith('v9'); }
 function v9Median(arr) {
@@ -9859,12 +9925,18 @@ function initV9Form() {
     if (!exPrem.checked) document.getElementById('f_pca_weeks').value = '';
   });
 
-  // HbA1c — appears when Diabetes mellitus is ticked
+  // HbA1c — the label asks for it when Diabetes mellitus is ticked
   document.querySelectorAll('[data-cat="cmb"]').forEach(cb => cb.addEventListener('change', v9SyncHba1c));
   const noCmb = document.getElementById('noComorbBtn');
   if (noCmb) noCmb.addEventListener('click', () => setTimeout(v9SyncHba1c, 0));
   const hb = document.getElementById('f_hba1c');
-  if (hb) hb.addEventListener('input', v9RenderHba1cHint);
+  if (hb) hb.addEventListener('input', () => { if (hb.value !== '') a1cSetNotDone(false); a1cClearProblem(); v9RenderHba1cHint(); });
+  document.getElementById('hba1cNotDoneBtn').addEventListener('click', () => {
+    const on = !a1cNotDone();
+    a1cSetNotDone(on);
+    if (on) hb.value = '';
+    a1cClearProblem(); v9RenderHba1cHint();
+  });
   initHb();   // v9.1
 
   // Complications → blood products / Clavien–Dindo / overall severity
@@ -9933,12 +10005,31 @@ function v9SyncPremature() {
   }
 }
 
+function v9FormDiabetic() { return v9Checked('cmb').some(v => DIABETES_COMORBS.includes(v)); }
 function v9SyncHba1c() {
-  const diab = v9Checked('cmb').some(v => DIABETES_COMORBS.includes(v));
-  const box = document.getElementById('hba1cField');
-  if (!box) return;
-  box.classList.toggle('hidden', !diab);
-  if (!diab) { document.getElementById('f_hba1c').value = ''; v9RenderHba1cHint(); }
+  const diab = v9FormDiabetic();
+  document.getElementById('hba1cField').classList.toggle('ask', diab);
+  document.getElementById('hba1cOpt').textContent = diab ? '(diabetic patient: latest value, or Not done)' : '(if available, any patient)';
+  if (!diab) a1cSetNotDone(false);
+  a1cClearProblem();
+  v9RenderHba1cHint();
+}
+function a1cSetNotDone(on) {
+  const b = document.getElementById('hba1cNotDoneBtn');
+  b.classList.toggle('on', on);
+  b.setAttribute('aria-pressed', on ? 'true' : 'false');
+}
+function a1cNotDone() { return v9FormDiabetic() && document.getElementById('hba1cNotDoneBtn').classList.contains('on'); }
+function a1cMissing() { return v9FormDiabetic() && !a1cNotDone() && document.getElementById('f_hba1c').value === ''; }
+function a1cClearProblem() {
+  document.getElementById('hba1cMsg').textContent = '';
+  document.getElementById('hba1cField').classList.remove('hb-missing');
+}
+function a1cShowProblem(scroll) {
+  const f = document.getElementById('hba1cField');
+  document.getElementById('hba1cMsg').textContent = 'Diabetic patient: enter the HbA1c, or tap Not done';
+  f.classList.add('hb-missing');
+  if (scroll) setTimeout(() => f.scrollIntoView({ behavior: 'smooth', block: 'center' }), 60);
 }
 function v9RenderHba1cHint() {
   const el = document.getElementById('hba1cHint');
@@ -9948,8 +10039,9 @@ function v9RenderHba1cHint() {
   if (raw === '' || isNaN(v)) { el.textContent = ''; el.className = 'hba1c-hint'; return; }
   if (v < 3 || v > 20) { el.textContent = 'Enter the % value (3–20), not mmol/mol'; el.className = 'hba1c-hint bad'; return; }
   const mm = hba1cMmolMol(v);
-  el.textContent = '= ' + mm + ' mmol/mol' + (v >= 8.5 ? ' · above 8.5% (69 mmol/mol)' : '');
-  el.className = 'hba1c-hint' + (v >= 8.5 ? ' high' : '');
+  const diab = v9FormDiabetic(), cat = hba1cCat(v, diab);
+  el.textContent = '= ' + mm + ' mmol/mol · ' + cat.toLowerCase();
+  el.className = 'hba1c-hint' + (v >= A1C_CUT.high || (!diab && v >= A1C_CUT.diabetes) ? ' high' : '');
 }
 
 /* ---------- v9.1: pre-op Hb (value or "Not done") ---------- */
@@ -10047,10 +10139,9 @@ function v9CollectExtras() {
   const pcaRaw = parseInt(document.getElementById('f_pca_weeks').value, 10);
   const pcaWeeks = exPremature && !isNaN(pcaRaw) ? pcaRaw : null;
 
-  const diabetic = v9Checked('cmb').some(v => DIABETES_COMORBS.includes(v));
   const hRaw = document.getElementById('f_hba1c').value;
   let hba1c = null;
-  if (diabetic && hRaw !== '') {
+  if (hRaw !== '') {   // v9.6: any patient
     const h = parseFloat(hRaw);
     if (isNaN(h) || h < 3 || h > 20) return { __error: 'HbA1c should be the % value between 3 and 20 (not mmol/mol) — please check.' };
     hba1c = Math.round(h * 10) / 10;
@@ -10067,7 +10158,7 @@ function v9CollectExtras() {
     caseCategory, donorType, organs,
     dualTechnique: v9DualTicked(),
     postopDispo: getGroupValue('postopDispo') || '',
-    exPremature, pcaWeeks, hba1c,
+    exPremature, pcaWeeks, hba1c, hba1cNotDone: a1cNotDone() ? 'Yes' : '',
     transfusionProducts, transfusionUnits,
     clavienDindo: surgAny ? (getGroupValue('clavien') || '') : '',
     complicationSeverity: anyComp ? (getGroupValue('compSeverity') || '') : ''
@@ -10077,7 +10168,7 @@ function v9CollectExtras() {
 function v9ResetExtras() {
   ['caseCategory', 'donorType', 'postopDispo', 'clavien', 'compSeverity'].forEach(clearGroup);
   ktSetPill('caseCategory', 'Standard');
-  ['donorTypeField', 'organsField', 'prematureField', 'pcaField', 'hba1cField',
+  ['donorTypeField', 'organsField', 'prematureField', 'pcaField',
    'transfusionField', 'clavienField', 'severityField'].forEach(id => {
     const el = document.getElementById(id); if (el) el.classList.add('hidden');
   });
@@ -10086,7 +10177,7 @@ function v9ResetExtras() {
   });
   document.querySelectorAll('[data-dual], [data-cat="organ"], [data-cat="transfusion"], #f_ex_premature').forEach(cb => cb.checked = false);
   const bb = document.getElementById('bloodToggleBtn'); if (bb) bb.classList.remove('on');
-  v9RenderHba1cHint();
+  v9SyncHba1c();
   hbReset();   // v9.1
 }
 
@@ -10155,6 +10246,7 @@ function v9Canonicalise(c) {
   const hbA = v9Num(c.preOpHb);
   k.preOpHb = hbA != null ? hbA : v9Num(k.ktPreopHb);
   k.preOpHbNotDone = v9Truthy(c.preOpHbNotDone) && k.preOpHb == null ? 'Yes' : '';
+  k.hba1cNotDone = v9Truthy(c.hba1cNotDone) && k.hba1c == null ? 'Yes' : '';
   if (!k.caseCategory) k.caseCategory = 'Standard';
   return k;
 }
@@ -10179,12 +10271,13 @@ function v9DetailRows(c) {
   if (sd.itFentanylMcg != null) it.push('fentanyl ' + sd.itFentanylMcg + ' mcg');
   if (it.length) rows.push(['Intrathecal opioids', escapeHtml(it.join('  ·  '))]);
   if (c.exPremature === 'Yes') rows.push(['Ex-premature', 'Yes' + (c.pcaWeeks != null ? ' · PCA ' + escapeHtml(c.pcaWeeks) + ' weeks' : '')]);
-  if (c.preOpHb != null) rows.push(['Pre-op Hb', `<strong>${escapeHtml(Number(c.preOpHb).toFixed(1))}</strong> g/dL`]);
+  if (c.preOpHb != null) rows.push(['Pre-op Hb', `<strong>${escapeHtml(Number(c.preOpHb).toFixed(1))}</strong> g/dL${D2.hbGrade(c) ? ' <span style="color:var(--text-muted);font-size:12px;">· ' + D2.hbGrade(c) + '</span>' : ''}`]);
   else if (c.preOpHbNotDone === 'Yes') rows.push(['Pre-op Hb', 'Not done']);
   if (c.hba1c != null) {
     const hi = c.hba1c >= 8.5;
-    rows.push(['HbA1c', `<strong style="color:${hi ? '#C62828' : 'var(--text)'};">${escapeHtml(c.hba1c)}%</strong> <span style="color:var(--text-muted);font-size:12px;">(${hba1cMmolMol(c.hba1c)} mmol/mol)</span>`]);
+    rows.push(['HbA1c', `<strong style="color:${hi ? '#C62828' : 'var(--text)'};">${escapeHtml(c.hba1c)}%</strong> <span style="color:var(--text-muted);font-size:12px;">(${hba1cMmolMol(c.hba1c)} mmol/mol)${D2.a1cCat(c) ? ' · ' + escapeHtml(D2.a1cCat(c)) : ''}</span>`]);
   }
+  else if (c.hba1cNotDone === 'Yes') rows.push(['HbA1c', 'Not done']);
   const tp = v9Arr(c.transfusionProducts);
   if (tp.length || c.transfusionUnits != null) rows.push(['🩸 Blood products', escapeHtml(tp.join(', ') + (c.transfusionUnits != null ? (tp.length ? '  ·  ' : '') + c.transfusionUnits + ' unit(s)' : ''))]);
   if (c.clavienDindo) rows.push(['Clavien–Dindo', escapeHtml(c.clavienDindo)]);
@@ -10223,7 +10316,7 @@ function renderLast24() {
   const upper = new Date(now.getTime() + 10 * 60000);   // small allowance for device clock drift
   const fmt = d => d.toLocaleString('en-GB', { weekday: 'short', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false });
   document.getElementById('last24Window').textContent =
-    (mode === 'handover' ? 'Since the 08:00 handover · ' : 'Rolling 24 hours · ') + fmt(from) + ' → now · not affected by the filters below';
+    (mode === 'handover' ? 'Since the 08:00 handover · ' : 'Rolling 24 hours · ') + fmt(from) + ' → now · not affected by the filters';
 
   const rows = (allCases || []).map(c => ({ c, t: v9EnteredAt(c) }))
     .filter(x => x.t && x.t >= from && x.t <= upper)
@@ -10365,13 +10458,24 @@ const D2 = (() => {
     return t && d ? Math.round((new Date(t.getFullYear(), t.getMonth(), t.getDate()) - new Date(d.getFullYear(), d.getMonth(), d.getDate())) / DAY) : null;
   };
   const years = c => { const d = caseAgeDays(c); return d == null ? null : d / 365.25; };
-  // WHO anaemia, adults: men < 13, women < 12, pregnancy < 11 g/dL. null = cannot be judged
-  const anaemic = c => {
+  // v9.6: Hb and HbA1c. null = cannot be judged (child, or sex / age missing)
+  const pregnant = c => (c.comorbidities || []).includes('Pregnancy') || c.specialty === 'Obstetrics';
+  const hbGroup = c => {
     const y = years(c);
-    if (c.preOpHb == null || y == null || y < 18 || !/^[MF]$/.test(c.patientSex || '')) return null;
-    const preg = (c.comorbidities || []).includes('Pregnancy') || c.specialty === 'Obstetrics';
-    return c.preOpHb < (c.patientSex === 'M' ? 13 : preg ? 11 : 12);
+    if (y == null || !/^[MF]$/.test(c.patientSex || '')) return null;
+    return y < 18 ? 'Children' : c.patientSex === 'M' ? 'Men' : pregnant(c) ? 'Pregnant women' : 'Women';
   };
+  const HB_GRADES = ['Not anaemic', 'Mild anaemia', 'Moderate anaemia', 'Severe anaemia'];
+  const hbGrade = c => {
+    const k = HB_CUT[hbGroup(c)], h = c.preOpHb;
+    return h == null || !k ? null : HB_GRADES[h >= k[0] ? 0 : h >= k[1] ? 1 : h >= k[2] ? 2 : 3];
+  };
+  const anaemic = c => { const g = hbGrade(c); return g == null ? null : g !== HB_GRADES[0]; };
+  // Known diabetics: control. Others: normal / prediabetes / diabetes range, non-pregnant adults only
+  const a1cCat = c => c.hba1c == null ? null : v9IsDiabetic(c) ? hba1cCat(c.hba1c, true)
+    : years(c) != null && years(c) >= 18 && !pregnant(c) ? hba1cCat(c.hba1c, false) : null;
+  const diabAsked = c => v9IsDiabetic(c) && (isV9(c) || c.hba1c != null);
+  const elective = c => c.electiveEmergency === 'Elective';
   const macLevel = c => {
     const m = c.macDetails;
     if (m && m.type === 'Monitoring only') return 'Monitoring only';
@@ -10420,6 +10524,23 @@ const D2 = (() => {
     'Factor concentrate / fibrinogen': 'Factor / fibrinogen', 'Post-transplant procedure': 'Post-transplant'
   };
   const SECTIONS = [
+    { id: 'optim', icon: '🩸', title: 'Hb and HbA1c', charts: [
+      { t: 'Pre-op Hb in adults (g/dL)', b: f => { const g = f.filter(c => hbAsked(c) && hbGrade(c)), k = ['< 7', '7', '8', '9', '10', '11', '12', '13', '14', '15', '16 +'];
+          const cnt = t => k.map((_, i) => g.filter(c => t(c) && Math.max(6, Math.min(16, Math.floor(c.preOpHb))) === i + 6).length);
+          return { type: 'sv', labels: k, series: [{ label: 'Men', data: cnt(c => c.patientSex === 'M'), color: C.blue }, { label: 'Women', data: cnt(c => c.patientSex === 'F'), color: C.magenta }], note: '10 means 10.0 to 10.9 · ' + n(g.length, 'adults since v9.1') }; }, e: 'No Hb values' },
+      { t: 'Anaemic before surgery, by specialty', b: f => { const g = {}; f.filter(hbAsked).forEach(c => { const a = anaemic(c); if (a == null || !c.specialty) return; const s = g[c.specialty] = g[c.specialty] || { n: 0, a: 0 }; s.n++; if (a) s.a++; });
+          const e = Object.entries(g).filter(x => x[1].n >= 5).map(x => [x[0], pc(x[1].a, x[1].n), x[1]]).sort((a, b) => b[1] - a[1]);
+          return bars(e, { fmt: v => v + '%', color: C.red, tip: i => e[i][2].a + ' of ' + e[i][2].n, note: 'WHO cut-offs, adults; specialties with 5 or more Hb values' }); }, e: 'Needs 5 or more Hb values in a specialty' },
+      { t: 'Anaemic adults: elective and emergency', b: f => { const g = f.filter(c => hbAsked(c) && hbGrade(c)); const e = ['Elective', 'Emergency'].map(k => { const x = g.filter(c => c.electiveEmergency === k); return [k, pc(x.filter(anaemic).length, x.length), x]; }).filter(x => x[2].length);
+          return bars(e, { fmt: v => v + '%', color: C.red, tip: i => e[i][2].filter(anaemic).length + ' of ' + e[i][2].length, note: e.map(x => x[0] + ' ' + x[2].filter(anaemic).length + ' of ' + x[2].length).join(' · ') }); }, e: 'No anaemic adults' },
+      { t: 'HbA1c values (%)', b: f => { const g = f.filter(c => c.hba1c != null), b = [['< 5.7', 0, 5.7], ['5.7–6.4', 5.7, 6.5], ['6.5–6.9', 6.5, 7], ['7.0–7.9', 7, 8], ['8.0–8.4', 8, 8.5], ['8.5–9.9', 8.5, 10], ['10 +', 10, 99]];
+          const cnt = t => b.map(x => g.filter(c => t(c) && c.hba1c >= x[1] && c.hba1c < x[2]).length);
+          return { type: 'sv', labels: b.map(x => x[0]), series: [{ label: 'Known diabetic', data: cnt(v9IsDiabetic), color: C.purple }, { label: 'Not known diabetic', data: cnt(c => !v9IsDiabetic(c)), color: C.amber }], note: n(g.length, 'values since v9') }; }, e: 'No HbA1c values' },
+      { t: 'Hb and HbA1c by month', b: f => { const ms = months(); const r = (den, hit) => ms.map(m => { const d = inMonth(f, m).filter(den); return d.length >= 5 ? Math.round(d.filter(hit).length / d.length * 1000) / 10 : null; });
+          return { type: 'l', labels: ms.map(m => m.label), unit: '%', series: [{ label: 'Adults anaemic', color: C.magenta, data: r(c => hbAsked(c) && hbGrade(c), anaemic) }, { label: 'Diabetics with an HbA1c', color: C.teal, data: r(diabAsked, c => c.hba1c != null) },
+            { label: 'Of those, uncontrolled', color: C.blue, data: r(c => v9IsDiabetic(c) && c.hba1c != null, c => c.hba1c >= A1C_CUT.high) }], note: 'Months with 5 or more patients · * to date' }; }, e: 'Needs 5 or more patients in a month' }
+    ] },
+
     { id: 'activity', icon: '📈', title: 'Activity and workload', charts: [
       { t: 'Cases per month', b: f => { const ms = months(); return { type: 'sv', labels: ms.map(m => m.label), series: [
           { label: 'Elective', data: ms.map(m => inMonth(f, m).filter(c => c.electiveEmergency !== 'Emergency').length), color: C.teal },
@@ -10464,14 +10585,6 @@ const D2 = (() => {
       { t: 'Comorbidities', b: f => { const g = f.filter(cmbAsked); return bars(rank(tally(g, c => (c.comorbidities || []).concat(c.comorbidityOther ? ['Other (described in the case)'] : []))), { of: g.length, color: C.purple, note: n(g.length, 'cases since the form asked (Sept 2026)') }); }, e: 'No comorbidities in this filter' },
       { t: 'Comorbidities per patient', b: f => { const g = f.filter(cmbAsked); const k = ['None', '1', '2', '3', '4 +']; const m = tally(g, c => k[Math.min(4, cmbCount(c))]);
           return { ...ordered(m, k), type: 'v', color: C.purple, of: g.length, note: n(g.length, 'cases since the form asked (Sept 2026)') }; } },
-      { t: 'HbA1c in diabetic patients', b: f => { const g = f.filter(c => v9IsDiabetic(c) && (isV9(c) || c.hba1c != null)), m = tally(g, c => hba1cBand(c.hba1c));
-          return { ...ordered(m, HBA1C_BANDS), type: 'v', of: g.length, colors: [C.teal, C.teal, C.amber, C.red, C.grey], note: g.length ? n(g.length, 'diabetic patients since v9') : '' }; }, e: 'No diabetic patients entered since v9' },
-      { t: 'Pre-op Hb (g/dL)', b: f => { const g = f.filter(hbAsked), k = ['Below 7', '7–9.9', '10–12.9', '13 or more', 'Not done'];
-          const m = tally(g, c => c.preOpHb != null ? (c.preOpHb < 7 ? k[0] : c.preOpHb < 10 ? k[1] : c.preOpHb < 13 ? k[2] : k[3]) : c.preOpHbNotDone === 'Yes' ? k[4] : '');
-          return { ...ordered(m, k), type: 'v', of: g.length, colors: [C.red, C.amber, C.teal, C.teal, C.grey], note: g.length ? n(g.length, 'cases since v9.1') : '' }; }, e: 'Starts with the first case entered on v9.1 (16 Dec 2026)' },
-      { t: 'Anaemic before surgery, by specialty', b: f => { const g = {}; f.filter(hbAsked).forEach(c => { const a = anaemic(c); if (a == null || !c.specialty) return; const s = g[c.specialty] = g[c.specialty] || { n: 0, a: 0 }; s.n++; if (a) s.a++; });
-          const e = Object.entries(g).filter(x => x[1].n >= 5).map(x => [x[0], pc(x[1].a, x[1].n), x[1]]).sort((a, b) => b[1] - a[1]);
-          return bars(e, { fmt: v => v + '%', color: C.red, tip: i => e[i][2].a + ' of ' + e[i][2].n, note: 'WHO cut-offs, adults; specialties with 5 or more Hb values' }); }, e: 'Needs 5 or more Hb values in a specialty' },
       { t: 'Surgical approach', b: f => { const e = rank(tally(f, c => c.surgicalApproach)), d = e.reduce((s, x) => s + x[1], 0); return bars(e, { of: d, note: num(d) + ' of ' + num(f.length) + ' recorded' }); } },
       { t: 'Robotic cases by specialty', b: f => { const g = f.filter(c => c.surgicalApproach === 'Robotic'); return bars(rank(tally(g, c => c.specialty)), { of: g.length, color: C.blue, note: n(g.length, 'robotic cases') }); }, e: 'No robotic cases in this filter' },
       { t: 'Organ donation and transplant cases', b: f => { const ms = months(); const cnt = k => ms.map(m => inMonth(f, m).filter(c => c.caseCategory === k).length);
@@ -10559,7 +10672,6 @@ const D2 = (() => {
   ];
 
   /* ---------- drawing ---------- */
-  const open = {};      // section id → open?
   const full = {};      // chart key → show every row
   const LIMIT = 12;
   const valueLabels = {
@@ -10644,86 +10756,236 @@ const D2 = (() => {
   }
 
   const key = (s, i) => 'd2_' + s.id + '_' + i;
+
+  /* ---------- tabs (v9.6): one part at a time, drawn when first opened ---------- */
+  const TABS = [['overview', '🏠', 'Overview'], ['optim', '🩸', 'Hb and HbA1c'], ['audit', '🔍', 'Audit'],
+    ...SECTIONS.filter(s => s.id !== 'optim').map(s => [s.id, s.icon, { monitoring: 'Monitoring', safety: 'Complications', patients: 'Patients', technique: 'Technique' }[s.id] || s.title.split(/,| and /)[0]]),
+    ['transplant', '🫘', 'Transplant'], ['records', '📋', 'Records']];
+  let tab = 'overview', drawn = {};
+  const view = () => document.getElementById('view-dashboard');
   function build() {
     const host = document.getElementById('dashSections');
     if (!host || host.dataset.built) return;
     host.dataset.built = '1';
-    const phone = window.matchMedia('(max-width: 799px)').matches;
-    let k = 0;
-    host.innerHTML = SECTIONS.map((s, si) => {
-      open[s.id] = !phone || si === 0;
-      return `<section class="d2-sec${open[s.id] ? '' : ' closed'}" id="sec_${s.id}">
-        <button type="button" class="d2-head" aria-expanded="${open[s.id]}" data-sec="${s.id}"><span>${s.icon} ${escapeHtml(s.title)}</span><span class="d2-count">${s.charts.length} charts</span><span class="d2-chev">▾</span></button>
-        <div class="chart-grid">${s.charts.map((c, i) => `<div class="chart-card" id="card_${key(s, i)}"><h3><span class="d2-num">${++k}</span>${escapeHtml(c.t)}</h3>
+    host.innerHTML = SECTIONS.map(s => `<section class="d2-sec" id="sec_${s.id}" data-tab="${s.id}">
+        <h2 class="d2-head">${s.icon} ${escapeHtml(s.id === 'optim' ? 'Charts' : s.title)}</h2>
+        ${s.id === 'optim' ? '' : `<div class="summary-grid" id="cards_${s.id}"></div>`}
+        <div class="chart-grid">${s.charts.map((c, i) => `<div class="chart-card" id="card_${key(s, i)}"><h3>${escapeHtml(c.t)}</h3>
           <div class="chart-wrap"><canvas role="img" aria-label="${escapeAttr(c.t)}"></canvas></div><div class="chart-empty"></div>
-          <button type="button" class="chart-more hidden" data-sec="${s.id}" data-i="${i}"></button><div class="chart-note"></div></div>`).join('')}</div></section>`;
-    }).join('');
+          <button type="button" class="chart-more hidden" data-sec="${s.id}" data-i="${i}"></button><div class="chart-note"></div></div>`).join('')}</div>
+        <div class="d2-none"></div></section>`).join('');
     host.addEventListener('click', e => {
-      const h = e.target.closest('.d2-head'), m = e.target.closest('.chart-more');
-      if (h) toggle(h.dataset.sec, !open[h.dataset.sec]);
+      const m = e.target.closest('.chart-more');
       if (m) { const s = SECTIONS.find(x => x.id === m.dataset.sec), i = +m.dataset.i; full[key(s, i)] = !full[key(s, i)]; draw(key(s, i), s.charts[i], filteredCases || []); }
     });
     const jump = document.getElementById('dashJump');
-    jump.innerHTML = SECTIONS.map(s => `<button type="button" data-go="sec_${s.id}">${s.icon} ${escapeHtml(s.title.split(/,| and /)[0])}</button>`).join('') +
-      '<button type="button" data-go="qualityPanel">✅ Quality</button><button type="button" data-go="ktPanel">🫘 Transplant</button><button type="button" data-go="dataPanel">📋 Is the data coming?</button><button type="button" data-go="allCasesCard">☰ All cases</button>';
-    jump.addEventListener('click', e => {
-      const b = e.target.closest('button'); if (!b) return;
-      const el = document.getElementById(b.dataset.go); if (!el) return;
-      const id = b.dataset.go.replace('sec_', ''); if (id in open) toggle(id, true);
-      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    jump.innerHTML = TABS.map(t => `<button type="button" data-go="${t[0]}">${t[1]} ${escapeHtml(t[2])}</button>`).join('');
+    jump.addEventListener('click', e => { const b = e.target.closest('button'); if (b) showTab(b.dataset.go, true); });
+    // "Show cases" buttons and case links, in the Hb / HbA1c and Audit tabs
+    ['optimPanel', 'auditPanel'].forEach(id => document.getElementById(id).addEventListener('click', e => {
+      const c = e.target.closest('.chk-link'), b = e.target.closest('[data-list]');
+      if (c) openCaseModal(c.dataset.id);
+      if (!b) return;
+      const box = b.closest('.cl-host').querySelector('.cl-box'), on = b.getAttribute('aria-expanded') !== 'true';
+      b.closest('.cl-host').querySelectorAll('[data-list]').forEach(x => x.setAttribute('aria-expanded', 'false'));
+      b.setAttribute('aria-expanded', on ? 'true' : 'false');
+      box.innerHTML = on ? caseList(lists[b.dataset.list]) : '';
+    }));
+  }
+  function showTab(id, tapped) {
+    tab = id;
+    view().querySelectorAll('[data-tab]').forEach(el => el.classList.toggle('tab-off', el.dataset.tab !== id));
+    document.querySelectorAll('#dashJump button').forEach(b => {
+      const on = b.dataset.go === id; b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      if (on && tapped) { const j = b.parentElement; j.scrollTo({ left: b.offsetLeft - (j.clientWidth - b.offsetWidth) / 2, behavior: 'smooth' }); }
+    });
+    if (tapped) {   // start the new tab at its top
+      const w = view().querySelector('.dash-welcome-banner'), top = w.getBoundingClientRect().bottom + window.scrollY - 50;
+      if (window.scrollY > top) window.scrollTo({ top, behavior: 'instant' });
+    }
+    if (!drawn[id]) return drawTab(id);
+  }
+  async function drawTab(id) {
+    drawn[id] = true;
+    const step = async (what, fn) => { try { await fn(); } catch (err) { console.error('[Dashboard] ' + what + ' failed:', err); } };
+    if (id === 'optim') await step('Hb and HbA1c', optim);
+    if (id === 'audit') { await step('audit', audit); await step('quality panel', renderQualityPanel); }
+    if (id === 'activity') await step('second anaesthetist panel', renderSecondAnaesthetistPanel);
+    if (id === 'transplant') await step('transplant panel', renderKtPanel);
+    if (id === 'records') {
+      await step('data table', renderDataTable);
+      // the completeness table and checks need the graft follow-ups
+      if (ktFuServer === null && (allCases || []).some(ktIsImplant)) await step('graft follow-ups', loadGraftFu);
+      await step('data completeness', completeness); await step('data checks', checks);
+    }
+    const s = SECTIONS.find(x => x.id === id);
+    if (!s) return;
+    s.charts.forEach((c, i) => draw(key(s, i), c, filteredCases || []));
+    const none = s.charts.filter((c, i) => document.getElementById('card_' + key(s, i)).classList.contains('is-empty'));
+    document.querySelector('#sec_' + id + ' .d2-none').textContent = none.length ? 'Nothing to show in this filter for: ' + none.map(c => c.t).join(' · ') : '';
+  }
+  function render() { build(); drawn = {}; return showTab(tab); }
+  async function openAll() { build(); view().classList.add('print-all'); for (const t of TABS) if (!drawn[t[0]]) await drawTab(t[0]); }
+  function closeAll() { view().classList.remove('print-all'); showTab(tab); }
+  function filterNow() {
+    const v = id => { const e = document.getElementById(id); return e.value ? (e.tagName === 'SELECT' ? e.options[e.selectedIndex].text : formatDate(e.value)) : ''; };
+    const p = [v('flt_from') && 'from ' + v('flt_from'), v('flt_to') && 'to ' + v('flt_to'), ...['flt_doctor', 'flt_specialty', 'flt_location', 'flt_type'].map(v)].filter(Boolean);
+    document.getElementById('filterNow').textContent = (p.length ? p.join(' · ') : 'none') + ' · ' + num((filteredCases || []).length) + ' cases';
+  }
+
+  /* ---------- case lists behind a figure ---------- */
+  let lists = {};
+  const listKey = (k, title, cases, show) => { lists[k] = { title, cases, show }; return k; };
+  function caseList(l) {
+    if (!l) return '';
+    const c = l.cases.slice().sort((a, b) => String(b.date).localeCompare(String(a.date)));
+    return `<div class="cl-title">${escapeHtml(l.title)}: ${num(c.length)}</div>` + c.slice(0, 20).map(x =>
+      `<button type="button" class="chk-link" data-id="${escapeAttr(x.id)}">${escapeHtml(formatDate(x.date))}${l.show ? ' · ' + escapeHtml(l.show(x)) : ''} · ${escapeHtml(SHORT[x.specialty] || x.specialty || '')} · ${escapeHtml(shortDoc(x.doctor))}</button>`).join('') +
+      (c.length > 20 ? `<span class="chk-why">and ${num(c.length - 20)} earlier</span>` : '');
+  }
+
+  /* ---------- v9.6: Hb and HbA1c ---------- */
+  const mean = a => a.length ? a.reduce((s, x) => s + x, 0) / a.length : null;
+  const quart = (a, q) => { const s = a.slice().sort((x, y) => x - y), p = (s.length - 1) * q, i = Math.floor(p); return s[i] + (s[Math.min(i + 1, s.length - 1)] - s[i]) * (p - i); };
+  const d1 = v => v == null ? '—' : v.toFixed(1);
+  const OK = '#00897B', LOW = '#E3A008', MID = '#D9630B', BAD = '#B3261E', MISS = '#B0BEC5';
+  function optim() {
+    const host = document.getElementById('optimPanel'), f = filteredCases || [];
+    Object.keys(lists).filter(k => k[0] !== 'a').forEach(k => delete lists[k]);
+    // One strip of categories: [label, colour, cases, sub-label]; tap a row to list its cases
+    const strip = (id, rows, show) => { const N = rows.reduce((s, r) => s + (r[4] ? 0 : r[2].length), 0);   // r[4]: listed, but not part of the percentages
+      return `<div class="hx-strip" aria-hidden="true">${rows.filter(r => r[2].length).map(r => `<span style="flex:${r[2].length} 0 0;background:${r[1]}"></span>`).join('')}</div>` +
+        rows.map((r, i) => `<button type="button" class="hx-row" aria-expanded="false" ${r[2].length ? `data-list="${listKey(id + i, r[0], r[2], show)}"` : 'disabled'}><i style="background:${r[1]}"></i><span>${escapeHtml(r[0])}${r[3] ? `<small>${escapeHtml(r[3])}</small>` : ''}</span><b>${num(r[2].length)}</b><em>${r[4] ? '' : N ? (r[2].length && !pc(r[2].length, N) ? '<1' : pc(r[2].length, N)) + '%' : '—'}</em></button>`).join(''); };
+    const big = (v, unit, label, a) => `<div class="hx-big"><b>${d1(v)}<small>${unit}</small></b><span>${label}</span></div>
+      <div class="hx-facts">${a.length ? [['Median', d1(quart(a, .5))], ['Middle half', d1(quart(a, .25)) + ' to ' + d1(quart(a, .75))], ['Lowest to highest', d1(Math.min(...a)) + ' to ' + d1(Math.max(...a))]].map(x => `<div><span>${x[0]}</span><b>${x[1]}</b></div>`).join('') : ''}</div>`;
+
+    // Hb
+    const asked = f.filter(hbAsked), val = asked.filter(c => c.preOpHb != null), ad = val.filter(hbGrade), hbs = ad.map(c => c.preOpHb);
+    const showHb = c => 'Hb ' + d1(c.preOpHb);
+    const groups = ['Men', 'Women', 'Pregnant women', 'Children'].map(g => [g, val.filter(c => hbGroup(c) === g).map(c => c.preOpHb)]).filter(g => g[1].length);
+    const by = k => ad.filter(c => hbGrade(c) === k), low = ad.filter(anaemic).length;
+    const notDone = asked.filter(c => c.preOpHb == null), noSex = val.filter(c => hbGroup(c) == null), kids = val.filter(c => hbGroup(c) === 'Children').length;
+    const hbHtml = !val.length ? '<p class="hx-none">No Hb values in this filter. Hb is asked for every case entered since 16 December 2026.</p>' :
+      big(mean(hbs), 'g/dL', 'average pre-op Hb<br>' + num(ad.length) + ' adults', hbs) +
+      `<table class="hx-table"><thead><tr><th>Group</th><th>Patients</th><th>Average</th><th>Range</th></tr></thead><tbody>${groups.map(([g, a]) => `<tr><td>${g}</td><td>${a.length}</td><td><b>${d1(mean(a))}</b></td><td>${d1(Math.min(...a))} to ${d1(Math.max(...a))}</td></tr>`).join('')}</tbody></table>
+      <h4>Anaemia in adults: ${num(low)} of ${num(ad.length)}${ad.length ? ' (' + pc(low, ad.length) + '%)' : ''}</h4>` +
+      strip('h', [[HB_GRADES[0], OK, by(HB_GRADES[0]), 'men 13+, women 12+, pregnant 11+'], [HB_GRADES[1], LOW, by(HB_GRADES[1]), 'down to 11 (pregnant 10)'], [HB_GRADES[2], MID, by(HB_GRADES[2]), '8 to 10.9 (pregnant 7 to 9.9)'], [HB_GRADES[3], BAD, by(HB_GRADES[3]), 'below 8 (pregnant 7)']], showHb) +
+      `<p class="hx-foot">Not graded: ${num(notDone.length)} without an Hb value, ${num(noSex.length)} with sex or age missing, ${num(kids)} under 18. WHO 2024 cut-offs.</p>`;
+
+    // HbA1c
+    const a1 = f.filter(c => c.hba1c != null), av = a1.map(c => c.hba1c), dm = f.filter(diabAsked), nd = a1.filter(c => !v9IsDiabetic(c));
+    const showA = c => c.hba1c != null ? 'HbA1c ' + d1(c.hba1c) + '%' : 'no HbA1c';
+    const cat = (g, k) => g.filter(c => a1cCat(c) === k), un = nd.filter(c => !a1cCat(c)).length;
+    const dmA = dm.map(c => c.hba1c).filter(v => v != null), ndA = nd.map(c => c.hba1c);
+    const aHtml = (a1.length ? big(mean(av), '%', 'average HbA1c<br>' + num(av.length) + ' patients', av) : '<p class="hx-none">No HbA1c values in this filter.</p>') +
+      (a1.length && nd.length ? `<table class="hx-table"><thead><tr><th>Group</th><th>Patients</th><th>Average</th><th>Range</th></tr></thead><tbody>${[['Known diabetic', dmA], ['Not known diabetic', ndA]].filter(x => x[1].length).map(([g, a]) => `<tr><td>${g}</td><td>${a.length}</td><td><b>${d1(mean(a))}</b></td><td>${d1(Math.min(...a))} to ${d1(Math.max(...a))}</td></tr>`).join('')}</tbody></table>` : '') +
+      `<h4>Known diabetic patients: ${num(dmA.length)} of ${num(dm.length)} have a value</h4>` +
+      strip('d', [['Controlled', OK, cat(dm, 'Controlled'), 'below 7.0%'], ['Above target', LOW, cat(dm, 'Above target'), '7.0 to 8.4%'], ['Uncontrolled', BAD, cat(dm, 'Uncontrolled'), '8.5% or more'], ['HbA1c not recorded', MISS, dm.filter(c => c.hba1c == null), num(dm.filter(c => c.hba1cNotDone === 'Yes').length) + ' marked not done · not in the percentages', true]], showA) +
+      `<h4>Not known to be diabetic: ${num(nd.length)} tested</h4>` +
+      (nd.length ? strip('n', [['Normal', OK, cat(nd, A1C_NEW[0]), 'below 5.7%'], ['Prediabetes', LOW, cat(nd, A1C_NEW[1]), '5.7 to 6.4%'], ['Diabetes range', BAD, cat(nd, A1C_NEW[2]), '6.5% or more: needs confirming']], showA) +
+          (un ? `<p class="hx-foot">Not graded: ${num(un)} pregnant, under 18 or with age missing.</p>` : '')
+        : '<p class="hx-none">Prediabetes cannot be counted yet. Until v9.6 the form asked for HbA1c only in diabetic patients. It now takes a value for any patient.</p>') +
+      '<p class="hx-foot">Diabetic patients entered since v9 (November 2026). HbA1c can mislead in anaemia, kidney failure, pregnancy and after transfusion.</p>';
+    host.innerHTML = `<div class="hx-grid"><section class="hx-card cl-host"><h3>🩸 Haemoglobin</h3>${hbHtml}<div class="cl-box" aria-live="polite"></div></section>
+      <section class="hx-card cl-host"><h3>🍬 HbA1c</h3>${aHtml}<div class="cl-box" aria-live="polite"></div></section></div>`;
+  }
+
+  /* ---------- v9.6: audit ----------
+     ok(c) = the standard was met. goal = proposed % (null: followed, no goal). event: true counts events instead.
+     To add, remove or change a measure or a goal, edit this list. */
+  const AUDIT = [
+    ['Ready for surgery'],
+    { t: 'Pre-op Hb value available', why: 'Every case since v9.1', goal: 95, den: hbAsked, ok: c => c.preOpHb != null },
+    { t: 'No moderate or severe anaemia', why: 'Elective adults with an Hb', goal: 95, den: c => hbAsked(c) && elective(c) && hbGrade(c), ok: c => !/Mod|Sev/.test(hbGrade(c)), show: c => 'Hb ' + d1(c.preOpHb) },
+    { t: 'Anaemia noted as a comorbidity', why: 'Adults with a low Hb: was it recognised?', goal: 90, den: c => hbAsked(c) && anaemic(c), ok: c => (c.comorbidities || []).includes('Anaemia'), show: c => 'Hb ' + d1(c.preOpHb) },
+    { t: 'HbA1c available', why: 'Elective diabetic patients (UK CPOC: within 3 months)', goal: 90, den: c => isV9(c) && v9IsDiabetic(c) && elective(c), ok: c => c.hba1c != null },
+    { t: 'HbA1c below 8.5%', why: 'Elective diabetic patients with a value (UK CPOC limit; ADA suggests below 8%)', goal: 90, den: c => v9IsDiabetic(c) && elective(c) && c.hba1c != null, ok: c => c.hba1c < A1C_CUT.high, show: c => 'HbA1c ' + d1(c.hba1c) + '%' },
+    ['Anaesthetic practice'],
+    { t: 'BIS or Entropy during TIVA', why: 'GA cases with TIVA or volatile + TIVA', goal: 90, den: c => isGa(c) && /TIVA/.test(gaTech(c)), ok: hasDepth },
+    { t: 'Ultrasound for nerve blocks', why: 'Cases with a block and the guidance recorded', goal: null, den: c => nerveBlocks(c).length > 0 && !!c.blockGuidance, ok: c => /ultrasound/i.test(c.blockGuidance) },
+    { t: 'Spinal in at the first attempt', why: 'Spinals and CSEs with attempts recorded', goal: null, den: c => isSpinal(c) && c.spinalDetails && c.spinalDetails.attempts, ok: c => c.spinalDetails.attempts === 1 },
+    ['Outcome'],
+    { t: 'Cases with a complication', why: 'Section D, all cases', goal: null, event: true, den: () => true, ok: c => comps(c).length > 0 },
+    { t: 'Critical incidents', why: 'Difficult airway, drug error, moderate or severe hypotension, cardiac arrest, death on table', goal: null, event: true, den: () => true, ok: v9HasIncident },
+    { t: 'ICU after elective surgery', why: 'Elective cases with a destination recorded', goal: null, event: true, den: c => isV9(c) && elective(c) && c.postopDispo, ok: c => /ICU/.test(c.postopDispo) },
+    ['Record keeping'],
+    { t: 'Entered on the same or next day', why: 'Date of surgery to date of entry', goal: 90, den: c => lagDays(c) != null, ok: c => lagDays(c) <= 1 },
+    { t: 'Destination after surgery recorded', why: 'Every case since v9', goal: 90, den: isV9, ok: c => !!c.postopDispo },
+    { t: 'GA technique recorded', why: 'Every GA case', goal: 95, den: isGa, ok: c => !!gaTech(c) }
+  ];
+  function auditRows(f) {
+    const from = iso(new Date(Date.now() - 30 * DAY));
+    return AUDIT.map(m => {
+      if (Array.isArray(m)) return m;
+      const all = f.filter(m.den), now = all.filter(c => c.date >= from), was = all.filter(c => c.date < from), hit = g => g.filter(m.ok).length;
+      const use = now.length >= 5 ? now : all, p = pc(hit(use), use.length);
+      const st = use.length < 5 ? ['Too few to judge', '#5C6B80', '–'] : m.goal == null ? ['Followed, no goal', '#1E5A9F', '•'] : p >= m.goal ? ['Goal met', '#2E7D32', '✓'] : p >= m.goal - 15 ? ['Near the goal', '#8A5A00', '!'] : ['Below the goal', '#B3261E', '✕'];
+      return { m, all, now, was, hit, p, use, st, list: all.filter(c => m.event ? m.ok(c) : !m.ok(c)) };
     });
   }
-  function toggle(id, on) {
-    open[id] = on;
-    const el = document.getElementById('sec_' + id);
-    el.classList.toggle('closed', !on);
-    el.querySelector('.d2-head').setAttribute('aria-expanded', on ? 'true' : 'false');
-    if (on) renderSection(SECTIONS.find(s => s.id === id));
+  const auditScore = f => { const r = auditRows(f).filter(x => x.m && x.m.goal != null && x.use.length >= 5); return [r.filter(x => x.st[0] === 'Goal met').length, r.length]; };
+  function audit() {
+    const f = filteredCases || [], [met, of] = auditScore(f);
+    Object.keys(lists).filter(k => k[0] === 'a').forEach(k => delete lists[k]);
+    const fig = (r, g) => g.length ? (g.length >= 5 ? `<b>${pc(r.hit(g), g.length)}%</b> ` : '') + num(r.hit(g)) + ' of ' + num(g.length) : '—';
+    host_(`<h2 class="d2-head">🔍 Audit measures</h2>
+      <p class="au-intro"><b>${of ? num(met) + ' of ' + num(of) + ' goals met.' : 'Too few cases to judge.'}</b> Judged on the last 30 days, or on all cases when there are fewer than 5. The goals are proposals for the department to agree. For learning, not for ranking anyone.</p>` +
+      auditRows(f).map((r, i) => Array.isArray(r) ? `<h3 class="au-group">${r[0]}</h3>` : `<div class="au-row cl-host">
+        <div class="au-name"><b>${escapeHtml(r.m.t)}</b><span>${escapeHtml(r.m.why)}</span></div>
+        <div class="au-st" style="color:${r.st[1]}"><i style="background:${r.st[1]}" aria-hidden="true">${r.st[2]}</i>${r.st[0]}</div>
+        <div class="au-bar"><i style="width:${r.p || 0}%;background:${r.st[1]}"></i>${r.m.goal != null ? `<u style="left:${r.m.goal}%"></u>` : ''}</div>
+        <div class="au-figs"><span><small>Last 30 days</small>${fig(r, r.now)}</span><span><small>Before that</small>${fig(r, r.was)}</span><span><small>Goal</small>${r.m.goal == null ? '—' : r.m.goal + '%'}</span></div>
+        ${r.list.length ? `<button type="button" class="chart-more" aria-expanded="false" data-list="${listKey('a' + i, r.m.event ? r.m.t : 'Not met', r.list, r.m.show)}">${r.m.event ? 'Show cases' : 'Show cases not met'} (${num(r.list.length)})</button>` : '<span class="au-all"></span>'}
+        <div class="cl-box" aria-live="polite"></div></div>`).join(''));
+    function host_(h) { document.getElementById('auditPanel').innerHTML = `<div class="au-card">${h}</div>`; }
   }
-  const renderSection = s => s.charts.forEach((c, i) => draw(key(s, i), c, filteredCases || []));
-  function render() { build(); SECTIONS.forEach(s => { if (open[s.id]) renderSection(s); }); }
-  function openAll() { build(); SECTIONS.forEach(s => toggle(s.id, true)); }
 
   /* ---------- headline cards ---------- */
   function cards() {
-    const host = document.getElementById('summaryGrid');
-    if (!host) return;
+    build();
     const f = filteredCases || [], N = f.length, now = new Date(), mk = iso(now).slice(0, 7);
     const share = (a, d) => d ? [pc(a, d) + '<span class="stat-suffix">%</span>', num(a) + ' of ' + num(d)] : ['—', 'no cases'];
     const sum = (g, fn) => g.reduce((s, c) => s + fn(c), 0);
     const mon = f.filter(c => String(c.date || '').startsWith(mk)), ga = f.filter(isGa), gaT = ga.filter(gaTech);
     const cmb = f.filter(cmbAsked), v9 = f.filter(isV9), hb = f.filter(hbAsked), sp = f.filter(c => isSpinal(c) && c.spinalDetails && c.spinalDetails.attempts);
-    const diab = f.filter(v9IsDiabetic), hba = diab.map(c => c.hba1c).filter(v => v != null), disp = v9.filter(c => c.postopDispo), lag = f.map(lagDays).filter(x => x != null);
-    const anj = hb.map(anaemic).filter(x => x != null), infil = sum(f, c => (c.blocks || []).length - nerveBlocks(c).length), blk = sum(f, c => nerveBlocks(c).length);
-    const med = v9Median(f.map(c => Number(c.durationMin)).filter(x => x > 0)), medA = v9Median(hba);
+    const a1 = f.filter(c => c.hba1c != null), hbA = hb.filter(hbGrade), dmA = a1.filter(v9IsDiabetic), [aMet, aOf] = auditScore(f), disp = v9.filter(c => c.postopDispo), lag = f.map(lagDays).filter(x => x != null);
+    const infil = sum(f, c => (c.blocks || []).length - nerveBlocks(c).length), blk = sum(f, c => nerveBlocks(c).length);
+    const med = v9Median(f.map(c => Number(c.durationMin)).filter(x => x > 0));
     const dates = f.map(c => c.date).filter(Boolean).sort();
-    const list = [
-      ['Total cases', num(N), dates.length ? 'since ' + formatDate(dates[0]) : '', 'navy'],
-      ['This month', num(mon.length), 'to date'],
-      ['Hours this month', num(Math.round(sum(mon, c => Number(c.durationMin) || 0) / 60)), 'to date'],
-      ['Emergency share', ...share(f.filter(c => c.electiveEmergency === 'Emergency').length, N)],
-      ['Median duration', med == null ? '—' : ktFmtMin(med), 'per case'],
-      ['Entered same day', ...share(lag.filter(x => x <= 0).length, lag.length)],
-      ['Regional / neuraxial', ...share(f.filter(c => isNeuraxial(c) || nerveBlocks(c).length || c.anaesthesiaType === 'Block').length, N)],
-      ['Nerve blocks', num(blk), infil ? 'plus ' + num(infil) + ' surgeon infiltrations' : 'performed'],
-      ['TIVA share of GA', ...share(gaT.filter(c => /TIVA/.test(gaTech(c))).length, gaT.length)],
-      ['BIS / Entropy in GA', ...share(ga.filter(hasDepth).length, ga.length)],
-      ['Spinal, first attempt', ...share(sp.filter(c => c.spinalDetails.attempts === 1).length, sp.length)],
-      ['Lines placed', num(sum(f, c => vascLines(c).length)), 'in ' + num(f.filter(c => vascLines(c).length).length) + ' cases'],
-      ['Two or more comorbidities', ...share(cmb.filter(c => cmbCount(c) >= 2).length, cmb.length)],
-      ['Aged 65 or over', ...share(f.filter(c => years(c) >= 65).length, f.filter(c => years(c) != null).length)],
-      ['Children under 12', num(f.filter(c => years(c) != null && years(c) < 12).length), 'cases'],
-      ['Diabetic patients', num(diab.length), 'median HbA1c ' + (medA == null ? '—' : medA.toFixed(1) + '% (n = ' + hba.length + ')')],
-      ['Pre-op Hb available', hb.length ? share(hb.filter(c => c.preOpHb != null).length, hb.length)[0] : '—', hb.length ? share(hb.filter(c => c.preOpHb != null).length, hb.length)[1] : 'starts with v9.1 cases'],
-      ['Anaemic before surgery', anj.length ? share(anj.filter(Boolean).length, anj.length)[0] : '—', anj.length ? anj.filter(Boolean).length + ' of ' + anj.length + ' adults' : 'starts with v9.1 cases'],
-      ['Complications', N ? (f.filter(c => comps(c).length).length / N * 100).toFixed(1) + '<span class="stat-suffix">%</span>' : '—', num(f.filter(c => comps(c).length).length) + ' cases', 'red'],
-      ['Critical incidents', num(f.filter(v9HasIncident).length), num(f.filter(diffAirway).length) + ' difficult airway', 'red'],
-      ['To ICU after surgery', ...share(disp.filter(c => /ICU/.test(c.postopDispo)).length, disp.length)],
-      ['Transfused cases', num(f.filter(c => v9Arr(c.transfusionProducts).length || c.transfusionUnits > 0).length), 'of ' + num(v9.length) + ' since v9'],
-      ['Robotic cases', num(f.filter(c => c.surgicalApproach === 'Robotic').length), 'recorded'],
-      ['Kidney transplants', num(f.filter(ktIsImplant).length), 'recipients', 'navy']
-    ];
-    host.innerHTML = list.map(([l, v, s, cls]) => `<div class="stat-card ${cls || ''}"><div class="stat-label">${escapeHtml(l)}</div><div class="stat-value">${v}</div><div class="stat-sub">${escapeHtml(s || '')}</div></div>`).join('');
+    const small = '<span class="stat-suffix">';
+    // The same card can appear in more than one tab
+    const K = {
+      total: ['Total cases', num(N), dates.length ? 'since ' + formatDate(dates[0]) : '', 'navy'],
+      month: ['This month', num(mon.length), 'to date'],
+      hours: ['Hours this month', num(Math.round(sum(mon, c => Number(c.durationMin) || 0) / 60)), 'to date'],
+      emer: ['Emergency share', ...share(f.filter(c => c.electiveEmergency === 'Emergency').length, N)],
+      med: ['Median duration', med == null ? '—' : ktFmtMin(med), 'per case'],
+      same: ['Entered same day', ...share(lag.filter(x => x <= 0).length, lag.length)],
+      reg: ['Regional / neuraxial', ...share(f.filter(c => isNeuraxial(c) || nerveBlocks(c).length || c.anaesthesiaType === 'Block').length, N)],
+      blk: ['Nerve blocks', num(blk), infil ? 'plus ' + num(infil) + ' surgeon infiltrations' : 'performed'],
+      tiva: ['TIVA share of GA', ...share(gaT.filter(c => /TIVA/.test(gaTech(c))).length, gaT.length)],
+      bis: ['BIS / Entropy in GA', ...share(ga.filter(hasDepth).length, ga.length)],
+      sp1: ['Spinal, first attempt', ...share(sp.filter(c => c.spinalDetails.attempts === 1).length, sp.length)],
+      lines: ['Lines placed', num(sum(f, c => vascLines(c).length)), 'in ' + num(f.filter(c => vascLines(c).length).length) + ' cases'],
+      cmb: ['Two or more comorbidities', ...share(cmb.filter(c => cmbCount(c) >= 2).length, cmb.length)],
+      old: ['Aged 65 or over', ...share(f.filter(c => years(c) >= 65).length, f.filter(c => years(c) != null).length)],
+      kids: ['Children under 12', num(f.filter(c => years(c) != null && years(c) < 12).length), 'cases'],
+      hb: ['Average pre-op Hb', hbA.length ? d1(mean(hbA.map(c => c.preOpHb))) + small + ' g/dL</span>' : '—', num(hbA.length) + ' adults'],
+      an: ['Anaemic before surgery', ...share(hbA.filter(anaemic).length, hbA.length)],
+      a1c: ['Average HbA1c', a1.length ? d1(mean(a1.map(c => c.hba1c))) + small + '%</span>' : '—', num(a1.length) + ' patients'],
+      unc: ['Diabetes uncontrolled', ...share(dmA.filter(c => c.hba1c >= A1C_CUT.high).length, dmA.length)],
+      aud: ['Audit goals met', aOf ? num(aMet) + small + ' of ' + num(aOf) + '</span>' : '—', 'see Audit'],
+      comp: ['Complications', N ? (f.filter(c => comps(c).length).length / N * 100).toFixed(1) + small + '%</span>' : '—', num(f.filter(c => comps(c).length).length) + ' cases', 'red'],
+      crit: ['Critical incidents', num(f.filter(v9HasIncident).length), num(f.filter(diffAirway).length) + ' difficult airway', 'red'],
+      icu: ['To ICU after surgery', ...share(disp.filter(c => /ICU/.test(c.postopDispo)).length, disp.length)],
+      tf: ['Transfused cases', num(f.filter(c => v9Arr(c.transfusionProducts).length || c.transfusionUnits > 0).length), 'of ' + num(v9.length) + ' since v9'],
+      rob: ['Robotic cases', num(f.filter(c => c.surgicalApproach === 'Robotic').length), 'recorded'],
+      kt: ['Kidney transplants', num(f.filter(ktIsImplant).length), 'recipients', 'navy']
+    };
+    const WHERE = { overview: 'total month hours emer reg kt hb an a1c unc comp aud', activity: 'month hours med emer same rob', patients: 'cmb old kids an unc rob',
+      technique: 'tiva bis reg', regional: 'reg blk sp1', monitoring: 'bis lines tf', safety: 'comp crit icu' };
+    Object.entries(WHERE).forEach(([id, ks]) => { document.getElementById('cards_' + id).innerHTML = ks.split(' ').map(k => K[k]).map(([l, v, s, cls]) =>
+      `<div class="stat-card ${cls || ''}"><div class="stat-label">${escapeHtml(l)}</div><div class="stat-value">${v}</div><div class="stat-sub">${escapeHtml(s || '')}</div></div>`).join(''); });
   }
 
   /* ---------- is the data coming? ---------- */
@@ -10749,7 +11011,8 @@ const D2 = (() => {
       ['Block: drug', blk, bd('drug')], ['Block: volume', blk, bd('volume')], ['Block: concentration', blk, bd('conc')], ['Block: side', blk, bd('side')], ['Block: timing', blk, bd('timing')],
       ['Block: ultrasound or landmark', blk, has('blockGuidance')],
       ['Linked to a condition or event'],
-      ['HbA1c (diabetic patients, v9 on)', c => isV9(c) && v9IsDiabetic(c), c => c.hba1c != null],
+      ['HbA1c or “Not done” (diabetic patients, v9.6 on)', c => atLeast(c, 9, 6) && v9IsDiabetic(c), c => c.hba1c != null || c.hba1cNotDone === 'Yes'],
+      ['HbA1c value (diabetic patients, v9 on)', c => isV9(c) && v9IsDiabetic(c), c => c.hba1c != null],
       ['Complication severity (v9 on)', c => isV9(c) && comps(c).length > 0, has('complicationSeverity')], ['Clavien–Dindo (surgical events, v9 on)', c => isV9(c) && v9Arr(c.surgicalComplications).length > 0, has('clavienDindo')],
       ['Difficult airway: workup completed (since Sept)', c => diffAirway(c) && cmbAsked(c), c => v9Truthy(c.daOccurred)],
       ['Ex-premature (infants, v9 on)', c => isV9(c) && years(c) != null && years(c) < 1, has('exPremature')],
@@ -10862,7 +11125,7 @@ const D2 = (() => {
       ['Procedure name', () => true, no('procedure')], ['ASA grade', () => true, no('asaGrade')], ['Patient came from', () => true, no('patientFrom')],
       ['Surgical approach', c => SURGICAL_SPECIALTIES.includes(c.specialty), no('surgicalApproach')], ['Post-op disposition', isV9, no('postopDispo')],
       ['GA technique', isGa, c => !gaTech(c)], ['Spinal attempts', isSpinal, c => !(c.spinalDetails && c.spinalDetails.attempts)],
-      ['HbA1c (diabetic patients)', c => isV9(c) && v9IsDiabetic(c), c => c.hba1c == null],
+      ['HbA1c (diabetic patients)', c => isV9(c) && v9IsDiabetic(c), c => c.hba1c == null && c.hba1cNotDone !== 'Yes'],
       ['Block: ultrasound or landmark', c => nerveBlocks(c).length > 0, no('blockGuidance')]
     ].map(([l, app, blank]) => { const a = own.filter(app); return [l, a.filter(blank).length, a.length]; }).filter(g => g[1]).sort((a, b) => b[1] - a[1]).slice(0, 4);
     const gapHtml = !own.length ? '<div class="md-row">No cases entered in the last 30 days.</div>'
@@ -10903,7 +11166,7 @@ const D2 = (() => {
     host.querySelectorAll('[data-p]').forEach(b => b.addEventListener('click', () => { minePeriod = b.dataset.p; mine(); host.querySelector(`[data-p="${minePeriod}"]`).focus(); }));
   }
 
-  return { render, cards, completeness, checks, openAll, diffAirway, mine, SECTIONS };
+  return { render, cards, completeness, checks, openAll, closeAll, filterNow, showTab, hbGrade, a1cCat, diffAirway, mine, SECTIONS };
 })();
 
 // The last 12 months, but not months before the registry started
@@ -10913,7 +11176,6 @@ function registryMonths() {
   return l.length ? l : lastNMonths(1);
 }
 
-function renderCharts() { D2.render(); }
 function renderSummary() { D2.cards(); }
 function renderCompleteness() { D2.completeness(); }
 
