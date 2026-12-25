@@ -542,7 +542,7 @@ input, select, textarea { font-family: inherit; font-size: 15px; color: var(--te
   outline: none;
 }
 .dur input:focus { border-color: var(--teal); }
-.tt-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; max-width: 420px; }
+.tt-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .tt-row label { display: block; font-size: 12.5px; color: var(--text-muted); margin-bottom: 4px; }
 .tt-row .input { width: 100%; min-width: 0; }
 .tt-hint { font-size: 13px; line-height: 1.45; color: var(--teal-dark); margin: 8px 0 2px; min-height: 19px; }
@@ -2994,6 +2994,35 @@ table.data-table {
 .cmp-bar { height: 8px; border-radius: 999px; background: #ECEFF1; overflow: hidden; }
 .cmp-bar > div { height: 100%; border-radius: 999px; }
 /* v9.2: dashboard sections */
+/* v9.10: NORA tab, on its own background */
+#noraPanel, #sec_nora { background: linear-gradient(160deg, #E6E0F8 0%, #DDEBFA 100%); padding: 16px; }
+#noraPanel { border-radius: 18px 18px 0 0; padding-bottom: 4px; }
+#sec_nora { border-radius: 0 0 18px 18px; margin-bottom: 20px; background: linear-gradient(200deg, #DDEBFA 0%, #E3F3F0 100%); }
+#sec_nora .d2-head { border-bottom-color: rgba(49, 27, 110, 0.18); }
+#sec_nora .d2-none { margin-bottom: 4px; }
+.nr-hero { background: linear-gradient(120deg, #311B6E 0%, #4A3AA8 48%, #0B7C86 100%); color: #fff; border-radius: 14px; padding: 18px; margin-bottom: 14px; }
+.nr-hero h2 { font: 700 20px/1.25 'DM Sans', sans-serif; color: #fff; }
+.nr-hero p { font-size: 13.5px; color: rgba(255,255,255,0.92); margin: 4px 0 14px; }
+.nr-figs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.nr-figs div { background: rgba(255,255,255,0.15); border-radius: 10px; padding: 10px 6px; text-align: center; font-size: 12px; line-height: 1.3; }
+.nr-figs b { display: block; font-size: 22px; line-height: 1.2; }
+.nr-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+@media (min-width: 560px) { .nr-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 900px) { .nr-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } .nr-figs { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+.nr-card { background: var(--nb); border: 1px solid color-mix(in srgb, var(--nc) 28%, transparent); border-radius: 14px; padding: 14px 16px; display: flex; flex-direction: column; }
+.nr-card h3 { display: flex; align-items: center; gap: 8px; font-size: 16px; color: var(--nc); }
+.nr-card h3 span { font-size: 22px; }
+.nr-big { display: flex; align-items: baseline; gap: 10px; margin-top: 4px; font-size: 13px; color: #33415A; }
+.nr-big b { font-size: 36px; line-height: 1.15; color: var(--nc); }
+.nr-bar { height: 7px; border-radius: 999px; background: rgba(255,255,255,0.85); overflow: hidden; margin: 6px 0 10px; }
+.nr-bar i { display: block; height: 100%; border-radius: 999px; background: var(--nc); }
+.nr-card dl > div { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; padding: 3px 0; color: #33415A; }
+.nr-card dd { font-weight: 700; color: var(--navy); }
+.nr-tech { font-size: 12.5px; color: #33415A; margin: 8px 0 4px; padding-top: 8px; border-top: 1px solid color-mix(in srgb, var(--nc) 22%, transparent); }
+.nr-card .chart-more { margin-top: auto; }
+.nr-card .chart-more[aria-expanded="true"] { background: var(--nc); border-color: var(--nc); color: #fff; }
+.nr-note { font-size: 12.5px; color: #33415A; margin: 12px 2px 8px; }
+#view-dashboard.print-all #sec_nora, #view-dashboard.print-all #noraPanel { background: none; }
 /* v9.9: seventh card on the Outside OT dashboard */
 #view-oncalldash .stat-card:nth-of-type(7) { background: linear-gradient(135deg, #3949AB 0%, #1A237E 100%); color: white; }
 #view-oncalldash .stat-card .stat-sub { font-size: 11.5px; color: rgba(255,255,255,0.92); margin-top: 4px; }
@@ -3158,7 +3187,7 @@ table.data-table {
     <div class="login-logo">⚕</div>
     <div class="login-hospital">KIMS Hospital · Mahadevapura</div>
     <h1>Anaesthesia Department</h1>
-    <p class="sub">Case Registry &amp; Statistics <span style="opacity:0.6;">· v9.9</span></p>
+    <p class="sub">Case Registry &amp; Statistics <span style="opacity:0.6;">· v9.10</span></p>
     <label for="doctorSelect">Select your name</label>
     <select id="doctorSelect">
       <option value="">-- Choose doctor --</option>
@@ -3193,7 +3222,7 @@ table.data-table {
         <span class="nav-brand-icon">⚕</span>
         <div class="nav-brand-text">
           <span class="nav-brand-hospital">KIMS Mahadevapura</span>
-          <span class="nav-brand-name">Anaesthesia Registry <span style="opacity:0.55;font-weight:400;">v9.9</span></span>
+          <span class="nav-brand-name">Anaesthesia Registry <span style="opacity:0.55;font-weight:400;">v9.10</span></span>
         </div>
       </div>
       <button class="nav-btn" data-view="entry">✎ <span class="lbl-long">OT Case</span></button>
@@ -3248,6 +3277,32 @@ table.data-table {
               <div class="field">
                 <label class="field-label">Anaesthetist <span class="req">*</span></label>
                 <input type="text" class="input" id="f_doctor" readonly />
+              </div>
+            </div>
+
+            <!-- v9.10: moved here from section B -->
+            <div class="field">
+              <!-- v9.9: clock times; the duration is worked out from them -->
+              <label class="field-label">Time in theatre <span class="req">*</span> <span class="opt">(approximate is fine)</span></label>
+              <div class="tt-row" id="ttClock">
+                <div><label for="f_tin">Wheel-in</label><input type="time" class="input" id="f_tin"></div>
+                <div><label for="f_tout">Wheel-out</label><input type="time" class="input" id="f_tout"></div>
+              </div>
+              <div class="tt-hint" id="ttHint" aria-live="polite"></div>
+              <label class="chk tt-unk">
+                <input type="checkbox" id="f_tunknown"><span class="box"></span>
+                <span class="lbl">Times not known: enter the duration instead</span>
+              </label>
+              <div class="dur hidden" id="ttDur">
+                <div>
+                  <input type="number" id="f_dur_h" min="0" max="24" placeholder="00" />
+                  <span class="dur-unit">hours</span>
+                </div>
+                <span class="dur-sep">:</span>
+                <div>
+                  <input type="number" id="f_dur_m" min="0" max="59" placeholder="00" />
+                  <span class="dur-unit">minutes</span>
+                </div>
               </div>
             </div>
 
@@ -3326,6 +3381,7 @@ table.data-table {
                 <optgroup label="Procedural Suites">
                   <option>MRI</option><option>Cath Lab</option><option>CT</option>
                   <option>Bronchoscopy</option><option>Endoscopy</option>
+                  <option>Radiotherapy</option>
                 </optgroup>
                 <optgroup label="Other Clinical Areas">
                   <option>Preoperative Bay / PACU</option>
@@ -3660,30 +3716,6 @@ table.data-table {
               </div>
             </div>
 
-            <div class="field">
-              <!-- v9.9: clock times; the duration is worked out from them -->
-              <label class="field-label">Time in theatre <span class="req">*</span> <span class="opt">(approximate is fine)</span></label>
-              <div class="tt-row" id="ttClock">
-                <div><label for="f_tin">Wheel-in</label><input type="time" class="input" id="f_tin"></div>
-                <div><label for="f_tout">Wheel-out</label><input type="time" class="input" id="f_tout"></div>
-              </div>
-              <div class="tt-hint" id="ttHint" aria-live="polite"></div>
-              <label class="chk tt-unk">
-                <input type="checkbox" id="f_tunknown"><span class="box"></span>
-                <span class="lbl">Times not known: enter the duration instead</span>
-              </label>
-              <div class="dur hidden" id="ttDur">
-                <div>
-                  <input type="number" id="f_dur_h" min="0" max="24" placeholder="00" />
-                  <span class="dur-unit">hours</span>
-                </div>
-                <span class="dur-sep">:</span>
-                <div>
-                  <input type="number" id="f_dur_m" min="0" max="59" placeholder="00" />
-                  <span class="dur-unit">minutes</span>
-                </div>
-              </div>
-            </div>
           </div>
         </div>
 
@@ -4858,6 +4890,10 @@ table.data-table {
             <label class="field-label">Anaesthesia Type</label>
             <select class="input" id="flt_type"><option value="">All types</option></select>
           </div>
+          <div>
+            <label class="field-label" for="flt_where">Theatre or NORA</label>
+            <select class="input" id="flt_where"><option value="">Both</option><option value="ot">Operating theatres only</option><option value="nora">NORA only</option></select>
+          </div>
         </div>
         <div class="filter-actions">
           <button type="button" class="btn btn-primary" id="applyFiltersBtn">Apply Filters</button>
@@ -4906,6 +4942,7 @@ table.data-table {
     <div class="summary-grid" id="cards_overview" data-tab="overview"></div>
     <div id="optimPanel" data-tab="optim"></div>
     <div id="auditPanel" data-tab="audit"></div>
+    <div id="noraPanel" data-tab="nora"></div>
     <div id="dashSections"></div>
 
     <!-- v4: Second Anaesthetist panel -->
@@ -5356,7 +5393,7 @@ const MAC_SEDATION_LEVELS = ['Mild','Moderate','Deep'];
 const SURGICAL_SPECIALTIES = ['General Surgery','Orthopaedics','Gynaecology','Obstetrics','Urology','ENT','Ophthalmology','Neurosurgery','Cardiothoracic','Vascular Surgery','Plastics/Burns','Paediatric Surgery','Dental/Maxillofacial','Trauma/Emergency','Onco Surgery','Organ Retrieval (deceased donor)','Organ Donation — live donor surgery','Transplant Surgery (recipient)'];
 
 // === NEW v4 — On-Call / Out-of-OT reference data ===
-const ONCALL_LOCATIONS = ['Ward','ER','Labour Room','Cath Lab','Endoscopy/Bronchoscopy','Radiology','ICU','Other'];
+const ONCALL_LOCATIONS = ['Ward','ER','Labour Room','Cath Lab','Endoscopy/Bronchoscopy','MRI','Radiology','Radiotherapy','ICU','Other'];
 const ONCALL_PROCEDURAL_ACTIVITIES = [
   'Difficult IV cannulation','Arterial Line Insertion','Central Line Insertion',
   'Labour epidural','Epidural top-up','Procedural sedation',
@@ -5558,6 +5595,7 @@ function showApp() {
     await checkConnection();
     await loadAllCases();
     await loadAllOnCall();
+    if (!document.getElementById('view-dashboard').classList.contains('hidden')) renderDashboard();   // v9.10: the NORA tab uses the calls
     await loadGraftFu();      // v9: graft follow-up (TransplantFollowup tab)
     ktAfterCasesLoaded();     // v9: show Graft F/U tab when transplants exist
     if (!document.getElementById('view-mycases').classList.contains('hidden')) renderMyCases();   // v9.3: opened before the data arrived
@@ -6283,6 +6321,48 @@ function clearGroup(groupName) {
 }
 
 /* ============================================================
+   v9.10 — NORA: NON-OPERATING ROOM ANAESTHESIA (Dec 2026)
+   ------------------------------------------------------------
+   Each case belongs to one site, or to none (= operating theatre).
+   • Labour analgesia: a labour epidural anywhere, or an epidural /
+     CSE in the Labour Room. Caesareans stay with the theatres.
+   • Radiotherapy: brachytherapy (ICBT, ISBT) and radiotherapy,
+     wherever it was logged outside the theatres.
+   • MRI, Cath lab, Bronchoscopy: by location.
+   • Other sites: CT, endoscopy, ER, ward, ICU and so on.
+   OT, OB and the pre-op bay / PACU are not NORA.
+
+   From the Outside OT log, only anaesthetics count: labour
+   epidurals, procedural sedation, and the same work typed under
+   "Other". Cannulation, pain rounds and similar do not.
+   ============================================================ */
+const NORA = {
+  cath:   { name: 'Cath lab',         icon: '🫀', col: '#B3261E', bg: '#FDE7E4' },
+  mri:    { name: 'MRI',              icon: '🧲', col: '#1E5A9F', bg: '#E1EDFB' },
+  bronch: { name: 'Bronchoscopy',     icon: '🫁', col: '#00796B', bg: '#DCF3EF' },
+  labour: { name: 'Labour analgesia', icon: '🤰', col: '#AD1457', bg: '#FCE3ED' },
+  radio:  { name: 'Radiotherapy',     icon: '☢️', col: '#6A3FA0', bg: '#EEE5FA' },
+  other:  { name: 'Other sites',      icon: '📍', col: '#A35F00', bg: '#FFF0D6' }
+};
+const NORA_RT = /brachy|\bi\.?c\.?b\.?t\b|\bisbt\b|radioth|irradiat|radiation (therapy|onc)/i;
+function noraSite(c) {
+  const p = c.procedure || '', l = c.location || '';
+  if (/labou?r\s*(epidural|analges)|epidural.*labou?r/i.test(p) || (l === 'Labour Room' && /^(Epidural|CSE)$/.test(c.anaesthesiaType || ''))) return 'labour';
+  if (!l || /^(OT|OB) \d/.test(l) || l === 'Preoperative Bay / PACU') return null;
+  if (l === 'Radiotherapy' || NORA_RT.test(p) || canonicalSpecialty(c) === 'Radiation Oncology') return 'radio';
+  return { 'MRI': 'mri', 'Cath Lab': 'cath', 'Bronchoscopy': 'bronch' }[l] || 'other';
+}
+function noraCallSite(e) {
+  const a = e.specificActivity || '', o = a === 'Other' ? e.activityOther || '' : '', l = e.location || '', t = [o, e.wardDetails, e.notes].join(' ');
+  if (a === 'Labour epidural' || /labou?r.*(analges|epidural)/i.test(o)) return 'labour';
+  if (a !== 'Procedural sedation' && !NORA_RT.test(o) && !/\b(mac|sedation|ga)\b|mri.*protocol/i.test(o)) return null;
+  if (l === 'Radiotherapy' || NORA_RT.test(t)) return 'radio';
+  if (l === 'MRI' || /\bmri\b/i.test(t)) return 'mri';
+  if (l === 'Cath Lab') return 'cath';
+  return /bronch|ebus/i.test(t) ? 'bronch' : 'other';
+}
+
+/* ============================================================
    v9.9 — THEATRE TIMES AND ROUTINE HOURS (Dec 2026)
    ------------------------------------------------------------
    theatreTimes holds "22:30 to 01:15", or "Not known". The case
@@ -6656,7 +6736,7 @@ async function submitCase(e) {
     drugErrorHarm, drugErrorReported, drugErrorNarrative,
     // v7 quality indicators
     qualityFlags, qualityFlagCount: qualityFlags.length, reflectiveNote,
-    registryVersion: 'v9.9',
+    registryVersion: 'v9.10',
     createdAt: new Date().toISOString()
   };
 
@@ -8207,7 +8287,7 @@ function initDashboardFilters() {
   window.__SPEC_PRESETS = SPEC_PRESETS;
   refreshSpecialtyFilter();
 
-  const locs = ['OT 1','OT 2','OT 3','OT 4','OT 5','OT 6','OT 7','OT 8','OT 9','OT 10','OT 11','OT 12','OT 13','OB 1','OB 2','MRI','Cath Lab','CT','Bronchoscopy','Endoscopy','Preoperative Bay / PACU','Labour Room','ER','Ward','ICU','MICU','SICU','CCU','PICU','NICU'];
+  const locs = ['OT 1','OT 2','OT 3','OT 4','OT 5','OT 6','OT 7','OT 8','OT 9','OT 10','OT 11','OT 12','OT 13','OB 1','OB 2','MRI','Cath Lab','CT','Bronchoscopy','Endoscopy','Radiotherapy','Preoperative Bay / PACU','Labour Room','ER','Ward','ICU','MICU','SICU','CCU','PICU','NICU'];
   const locSel = document.getElementById('flt_location');
   locs.forEach(l => { const o = document.createElement('option'); o.value = l; o.textContent = l; locSel.appendChild(o); });
 
@@ -8217,7 +8297,7 @@ function initDashboardFilters() {
 
   document.getElementById('applyFiltersBtn').addEventListener('click', renderDashboard);
   document.getElementById('clearFiltersBtn').addEventListener('click', () => {
-    ['flt_from','flt_to','flt_doctor','flt_specialty','flt_location','flt_type'].forEach(id => {
+    ['flt_from','flt_to','flt_doctor','flt_specialty','flt_location','flt_type','flt_where'].forEach(id => {
       document.getElementById(id).value = '';
     });
     renderDashboard();
@@ -8236,6 +8316,7 @@ function applyFilters() {
   const spec = document.getElementById('flt_specialty').value;
   const loc = document.getElementById('flt_location').value;
   const type = document.getElementById('flt_type').value;
+  const where = document.getElementById('flt_where').value;
 
   filteredCases = allCases.filter(c => {
     if (from && c.date < from) return false;
@@ -8244,6 +8325,7 @@ function applyFilters() {
     if (spec && c.specialty !== spec) return false;
     if (loc && c.location !== loc) return false;
     if (type && c.anaesthesiaType !== type) return false;
+    if (where && (where === 'nora') !== !!noraSite(c)) return false;   // v9.10
     return true;
   });
 }
@@ -8546,7 +8628,9 @@ function exportCsv() {
     // v9.6 — appended last
     'AnaemiaGrade','HbA1cCategory','HbA1cNotDone',
     // v9.9 — appended last
-    'WheelIn','WheelOut','RoutineMin','EveningMin','NightMin','SundayHolidayMin'
+    'WheelIn','WheelOut','RoutineMin','EveningMin','NightMin','SundayHolidayMin',
+    // v9.10 — appended last
+    'NORASite'
   ];
   const fmtJson = (obj) => obj ? Object.entries(obj).filter(([,v]) => v != null && v !== '').map(([k,v]) => k + ':' + v).join('; ') : '';
   const rows = filteredCases.map(c => [
@@ -8585,7 +8669,8 @@ function exportCsv() {
     ...ktCsvValues(c),
     c.preOpHb == null ? '' : c.preOpHb, c.preOpHbNotDone || '',
     D2.hbGrade(c) || '', D2.a1cCat(c) || '', c.hba1cNotDone || '',
-    ...(s => { if (!s) return ['', '', '', '', '', '']; const x = ttSplit([s]); return c.theatreTimes.split(' to ').concat(x.routine, x.evening, x.night, x.off); })(ttSpan(c))
+    ...(s => { if (!s) return ['', '', '', '', '', '']; const x = ttSplit([s]); return c.theatreTimes.split(' to ').concat(x.routine, x.evening, x.night, x.off); })(ttSpan(c)),
+    noraSite(c) ? NORA[noraSite(c)].name : ''
   ]);
 
   const esc = v => {
@@ -10717,6 +10802,53 @@ const D2 = (() => {
     'External oblique intercostal': 'Ext. oblique intercostal', 'Prone positioning (planned)': 'Prone position', 'Cell salvage (intraop)': 'Cell salvage', 'Technique not recorded': 'Not recorded',
     'Factor concentrate / fibrinogen': 'Factor / fibrinogen', 'Post-transplant procedure': 'Post-transplant'
   };
+  /* ---------- v9.10: NORA ---------- */
+  const NO_NORA = 'No NORA work in this filter';
+  // Calls carry no specialty or anaesthesia type, so those filters leave them out.
+  // A call and a case with the same day, site and anaesthetist are the same work: only the case is counted.
+  function noraData(f) {
+    const v = id => document.getElementById(id).value, skip = !!(v('flt_specialty') || v('flt_location') || v('flt_type') || v('flt_where') === 'ot');
+    const cases = f.map(r => ({ r, site: noraSite(r) })).filter(x => x.site), left = {};
+    cases.forEach(x => uniq([x.r.doctor, x.r.secondAnaesthetist]).filter(Boolean).forEach(d => { const k = [x.r.date, x.site, d].join('|'); (left[k] = left[k] || []).push(x); }));
+    const used = new Set(); let twice = 0;
+    const calls = skip ? [] : (allOnCallEntries || []).filter(e => !(v('flt_from') && e.date < v('flt_from')) && !(v('flt_to') && e.date > v('flt_to')) && !(v('flt_doctor') && e.doctor !== v('flt_doctor')))
+      .map(r => ({ r, call: true, site: noraCallSite(r) })).filter(x => {
+        if (!x.site) return false;
+        const hit = (left[[x.r.date, x.site, x.r.doctor].join('|')] || []).find(c => !used.has(c));
+        if (hit) { used.add(hit); twice++; }
+        return !hit;
+      });
+    return { cases, calls, twice, skip, all: cases.concat(calls) };
+  }
+  const noraKeys = d => Object.keys(NORA).filter(k => d.all.some(x => x.site === k));
+  const noraBy = (f, hit, den) => Object.keys(NORA).map(k => { const x = f.filter(c => noraSite(c) === k && den(c)), h = x.filter(hit).length; return [NORA[k].name, pc(h, x.length), h, x.length]; }).filter(x => x[3] >= 5).sort((a, b) => b[1] - a[1]);
+  const cathKind = c => { const p = c.procedure || '';
+    return !p.trim() ? 'Not recorded' : /thromb|coil|carotid|dsa|crani|emboli|cerebr|stroke|mening|aneurysm/i.test(p) ? 'Neuro and vascular'
+      : /tavi|tavr|\basd\b|\bvsd\b|septal|valv|mitraclip/i.test(p) ? 'Valve and structural' : /\bppi\b|aicd|\bicd\b|\bcrt|pacemaker|\btpi\b|\bpg\b|pulse gen|leadless|lead rep/i.test(p) ? 'Pacemaker and ICD'
+      : /\beps\b|\brfa\b|ablat|electrophys/i.test(p) ? 'EP and ablation' : /ptca|\bpci\b|stent|angioplast|\bcag\b|angiogra|\blad\b|\brca\b|\blcx\b/i.test(p) ? 'Coronary' : 'Other'; };
+  function nora() {
+    const host = document.getElementById('noraPanel'), f = filteredCases || [], d = noraData(f);
+    const mk = iso(new Date()).slice(0, 7), hr = xs => xs.reduce((s, x) => s + (x.call ? estimateMinutes(x.r.timeSpent) : Number(x.r.durationMin) || 0), 0) / 60;
+    const emer = x => x.call ? x.r.urgency === 'Emergency' : x.r.electiveEmergency === 'Emergency', A = d.all, H = num(Math.round(hr(A)));
+    const tech = c => isGa(c) ? 'GA' : c.anaesthesiaType === 'Sedation/MAC' ? 'Sedation' : isNeuraxial(c) ? 'Spinal / epidural' : c.anaesthesiaType === 'Local+Monitoring' ? 'Monitoring only' : 'Other';
+    const kids = d.cases.filter(x => years(x.r) != null && years(x.r) < 12).length;
+    const card = k => { const N_ = NORA[k], xs = A.filter(x => x.site === k), cs = xs.filter(x => !x.call).map(x => x.r), cl = xs.length - cs.length, e = xs.filter(emer).length;
+      const top = rank(tally(cs, tech)).slice(0, 2).map(t => t[0] + ' ' + pc(t[1], cs.length) + '%').join(' · ');
+      return `<section class="nr-card" style="--nc:${N_.col};--nb:${N_.bg}"><h3><span aria-hidden="true">${N_.icon}</span>${N_.name}</h3>
+        <div class="nr-big"><b>${num(xs.length)}</b><span>${pc(xs.length, A.length)}% of NORA</span></div>
+        <div class="nr-bar" aria-hidden="true"><i style="width:${xs.length / A.length * 100}%"></i></div>
+        <dl><div><dt>From the case form</dt><dd>${num(cs.length)}</dd></div><div><dt>From the Outside OT log</dt><dd>${num(cl)}</dd></div>
+          <div><dt>This month</dt><dd>${num(xs.filter(x => String(x.r.date || '').startsWith(mk)).length)}</dd></div>
+          <div><dt>Emergencies</dt><dd>${num(e)}</dd></div><div><dt>Hours, about</dt><dd>${num(Math.round(hr(xs) * 10) / 10)}</dd></div></dl>
+        <div class="nr-tech">${cs.length ? 'Cases: ' + top : 'Outside-OT calls only'}</div>
+        ${cs.length ? `<button type="button" class="chart-more" aria-expanded="false" data-list="${listKey('n_' + k, N_.name, cs, c => c.procedure || c.anaesthesiaType || '')}">Show cases (${num(cs.length)})</button>` : ''}</section>`; };
+    const share = pc(d.cases.length, f.length);
+    host.innerHTML = `<div class="nr-hero"><h2>NORA: anaesthesia outside the operating theatres</h2><p>MRI, cath lab, bronchoscopy, labour analgesia, radiotherapy and other sites</p>
+      <div class="nr-figs">${[[num(A.length), 'NORA in all'], [num(A.filter(x => String(x.r.date || '').startsWith(mk)).length), 'this month'], [share == null ? '—' : share + '%', 'of all cases'], [H + ' h', 'of work, about'], [num(A.filter(emer).length), 'emergencies'], [num(kids), 'children under 12']].map(([a, b]) => `<div><b>${a}</b>${b}</div>`).join('')}</div></div>
+      ${A.length ? `<div class="cl-host"><div class="nr-grid">${noraKeys(d).map(card).join('')}</div><div class="cl-box" aria-live="polite"></div></div>` : `<div class="nr-note">${NO_NORA}.</div>`}
+      <div class="nr-note">${d.skip ? 'Outside-OT calls are left out, because they cannot be sorted by the filter you chose.' : 'Outside-OT calls included: labour epidurals and procedural sedation. ' + (d.twice ? num(d.twice) + ' logged in both places ' + (d.twice === 1 ? 'is' : 'are') + ' counted once. ' : '') + 'Their hours are estimated from the time-spent range.'}</div>`;
+  }
+
   const SECTIONS = [
     { id: 'optim', icon: '🩸', title: 'Hb and HbA1c', charts: [
       { t: 'Pre-op Hb in adults (g/dL)', b: f => { const g = f.filter(c => hbAsked(c) && hbGrade(c)), k = ['< 7', '7', '8', '9', '10', '11', '12', '13', '14', '15', '16 +'];
@@ -10785,6 +10917,27 @@ const D2 = (() => {
       { t: 'Cases that ran past 5 pm, by specialty', b: f => { const g = f.filter(ttRanPast); return bars(rank(tally(g, c => c.specialty)), { of: g.length, color: C.amber, note: 'Started in routine hours, Monday to Saturday · ' + n(g.length, g.length === 1 ? 'case' : 'cases') }); }, e: 'None with times in this filter' },
       { t: 'Wheel-in, by time of day', b: f => { const g = f.filter(ttSpan), k = [0, 3, 6, 9, 12, 15, 18, 21], lab = h => (h % 12 || 12) + (h < 12 ? ' am' : ' pm');
           return cols(k.map(h => lab(h) + '–' + lab((h + 3) % 24)), k.map(h => g.filter(c => { const t = ttSpan(c)[0] % TT_DAY / 60; return t >= h && t < h + 3; }).length), { color: C.blue, note: n(g.length, 'cases with times') }); }, e: NO_TIMES }
+    ] },
+
+    // v9.10: the coloured cards above these charts are drawn by nora()
+    { id: 'nora', icon: '🏥', title: 'NORA', charts: [
+      { t: 'NORA work per month', b: f => { const ms = months(), d = noraData(f);
+          return { type: 'sv', labels: ms.map(m => m.label), series: noraKeys(d).map(k => ({ label: NORA[k].name, color: NORA[k].col, data: ms.map(m => d.all.filter(x => x.site === k && String(x.r.date || '').startsWith(m.key)).length) })), note: 'Cases and outside-OT calls · * to date' }; }, e: NO_NORA },
+      { t: 'NORA share of all cases', b: f => { const ms = months();
+          return { type: 'l', labels: ms.map(m => m.label), unit: '%', series: [{ label: 'NORA', color: C.purple, data: ms.map(m => { const d = inMonth(f, m); return d.length >= 5 ? Math.round(d.filter(noraSite).length / d.length * 1000) / 10 : null; }) }], note: 'Case form only, months with 5 or more cases · * to date' }; }, e: NO_NORA },
+      { t: 'Technique at each site', b: f => { const g = f.filter(noraSite), ks = Object.keys(NORA).filter(k => g.some(c => noraSite(c) === k));
+          const T = [['GA', C.blue, isGa], ['Sedation / MAC', C.purple, c => c.anaesthesiaType === 'Sedation/MAC'], ['Spinal / epidural', C.teal, isNeuraxial], ['Monitoring only', C.amber, c => c.anaesthesiaType === 'Local+Monitoring']];
+          const kind = c => { const t = T.find(x => x[2](c)); return t ? t[0] : 'Other'; };
+          return { type: 'sh', pct: true, labels: ks.map(k => NORA[k].name), series: T.map(t => [t[0], t[1]]).concat([['Other', C.grey]]).map(([l, color]) => ({ label: l, color, data: ks.map(k => { const x = g.filter(c => noraSite(c) === k); return Math.round(x.filter(c => kind(c) === l).length / x.length * 1000) / 10; }) })), tip: i => n(g.filter(c => noraSite(c) === ks[i]).length, 'cases'), note: 'Share of the cases at each site · case form only' }; }, e: NO_NORA },
+      { t: 'Cath lab: type of procedure', b: f => { const g = f.filter(c => noraSite(c) === 'cath'); return bars(rank(tally(g, cathKind)), { of: g.length, color: NORA.cath.col, greys: ['Not recorded'], note: 'Sorted from the procedure name · ' + n(g.length, 'cases') }); }, e: 'No cath lab cases in this filter' },
+      { t: 'NORA by anaesthetist', b: f => { const d = noraData(f), a = tally(d.cases, x => [x.r.doctor, x.r.secondAnaesthetist]), b = tally(d.calls, x => x.r.doctor);
+          const k = uniq(Object.keys(a).concat(Object.keys(b))).sort((x, y) => ((a[y] || 0) + (b[y] || 0)) - ((a[x] || 0) + (b[x] || 0)));
+          return { type: 'sh', labels: k.map(shortDoc), series: [{ label: 'Cases', data: k.map(x => a[x] || 0), color: C.purple }, { label: 'Outside-OT calls', data: k.map(x => b[x] || 0), color: C.amber }], note: 'A shared case counts for both anaesthetists' }; }, e: NO_NORA },
+      { t: 'ASA III or above, by site', b: f => { const e = noraBy(f, c => /^(III|IV|V|VI)$/.test(c.asaGrade || ''), c => !!c.asaGrade);
+          return bars(e, { fmt: v => v + '%', color: C.red, tip: i => e[i][2] + ' of ' + e[i][3], note: 'Cases with an ASA grade · sites with 5 or more' }); }, e: 'Needs 5 or more graded cases at a site' },
+      { t: 'Median duration by site', b: f => { const g = {}; f.forEach(c => { const k = noraSite(c); if (k && Number(c.durationMin) > 0) (g[k] = g[k] || []).push(Number(c.durationMin)); });
+          const e = Object.entries(g).filter(x => x[1].length >= 5).map(x => [NORA[x[0]].name, v9Median(x[1]), x[1].length]).sort((a, b) => b[1] - a[1]);
+          return bars(e, { fmt: v => ktFmtMin(v), color: C.teal, tip: i => e[i][2] + ' cases', note: 'Case form only · sites with 5 or more cases' }); }, e: 'Needs 5 or more cases at a site' }
     ] },
 
     { id: 'patients', icon: '🧑‍⚕️', title: 'Patient profile and case mix', charts: [
@@ -10971,7 +11124,7 @@ const D2 = (() => {
 
   /* ---------- tabs (v9.6): one part at a time, drawn when first opened ---------- */
   const TABS = [['overview', '🏠', 'Overview'], ['optim', '🩸', 'Hb and HbA1c'], ['audit', '🔍', 'Audit'],
-    ...SECTIONS.filter(s => s.id !== 'optim').map(s => [s.id, s.icon, { monitoring: 'Monitoring', safety: 'Complications', patients: 'Patients', technique: 'Technique' }[s.id] || s.title.split(/,| and /)[0]]),
+    ...SECTIONS.filter(s => s.id !== 'optim').map(s => [s.id, s.icon, { nora: 'NORA', monitoring: 'Monitoring', safety: 'Complications', patients: 'Patients', technique: 'Technique' }[s.id] || s.title.split(/,| and /)[0]]),
     ['transplant', '🫘', 'Transplant'], ['records', '📋', 'Records']];
   let tab = 'overview', drawn = {};
   const view = () => document.getElementById('view-dashboard');
@@ -10980,8 +11133,8 @@ const D2 = (() => {
     if (!host || host.dataset.built) return;
     host.dataset.built = '1';
     host.innerHTML = SECTIONS.map(s => `<section class="d2-sec" id="sec_${s.id}" data-tab="${s.id}">
-        <h2 class="d2-head">${s.icon} ${escapeHtml(s.id === 'optim' ? 'Charts' : s.title)}</h2>
-        ${s.id === 'optim' ? '' : `<div class="summary-grid" id="cards_${s.id}"></div>`}
+        <h2 class="d2-head">${s.icon} ${escapeHtml(s.id === 'optim' || s.id === 'nora' ? 'Charts' : s.title)}</h2>
+        ${s.id === 'optim' || s.id === 'nora' ? '' : `<div class="summary-grid" id="cards_${s.id}"></div>`}
         <div class="chart-grid">${s.charts.map((c, i) => `<div class="chart-card" id="card_${key(s, i)}"><h3>${escapeHtml(c.t)}</h3>
           <div class="chart-wrap"><canvas role="img" aria-label="${escapeAttr(c.t)}"></canvas></div><div class="chart-empty"></div>
           <button type="button" class="chart-more hidden" data-sec="${s.id}" data-i="${i}"></button><div class="chart-note"></div></div>`).join('')}</div>
@@ -10994,7 +11147,7 @@ const D2 = (() => {
     jump.innerHTML = TABS.map(t => `<button type="button" data-go="${t[0]}">${t[1]} ${escapeHtml(t[2])}</button>`).join('');
     jump.addEventListener('click', e => { const b = e.target.closest('button'); if (b) showTab(b.dataset.go, true); });
     // "Show cases" buttons and case links, in the Hb / HbA1c and Audit tabs
-    ['optimPanel', 'auditPanel'].forEach(id => document.getElementById(id).addEventListener('click', e => {
+    ['optimPanel', 'auditPanel', 'noraPanel'].forEach(id => document.getElementById(id).addEventListener('click', e => {
       const c = e.target.closest('.chk-link'), b = e.target.closest('[data-list]');
       if (c) openCaseModal(c.dataset.id);
       if (!b) return;
@@ -11022,6 +11175,7 @@ const D2 = (() => {
     const step = async (what, fn) => { try { await fn(); } catch (err) { console.error('[Dashboard] ' + what + ' failed:', err); } };
     if (id === 'optim') await step('Hb and HbA1c', optim);
     if (id === 'audit') { await step('audit', audit); await step('quality panel', renderQualityPanel); }
+    if (id === 'nora') await step('NORA', nora);
     if (id === 'activity') await step('second anaesthetist panel', renderSecondAnaesthetistPanel);
     if (id === 'transplant') await step('transplant panel', renderKtPanel);
     if (id === 'records') {
@@ -11041,7 +11195,7 @@ const D2 = (() => {
   function closeAll() { view().classList.remove('print-all'); showTab(tab); }
   function filterNow() {
     const v = id => { const e = document.getElementById(id); return e.value ? (e.tagName === 'SELECT' ? e.options[e.selectedIndex].text : formatDate(e.value)) : ''; };
-    const p = [v('flt_from') && 'from ' + v('flt_from'), v('flt_to') && 'to ' + v('flt_to'), ...['flt_doctor', 'flt_specialty', 'flt_location', 'flt_type'].map(v)].filter(Boolean);
+    const p = [v('flt_from') && 'from ' + v('flt_from'), v('flt_to') && 'to ' + v('flt_to'), ...['flt_doctor', 'flt_specialty', 'flt_location', 'flt_type', 'flt_where'].map(v)].filter(Boolean);
     document.getElementById('filterNow').textContent = (p.length ? p.join(' · ') : 'none') + ' · ' + num((filteredCases || []).length) + ' cases';
   }
 
