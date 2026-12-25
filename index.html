@@ -3123,6 +3123,11 @@ table.data-table {
 .md-dep .md-note { color: #44566C; }
 .md-figs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 @media (min-width: 700px) { .md-figs { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+.md-figs4 { margin-bottom: 12px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (min-width: 700px) { .md-figs4 { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.md-figs4 div { border: 1px solid var(--border); }
+.md-oc-none { background: #fff; border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; font-size: 13.5px; margin-bottom: 22px; }
+.md-row > b { font-size: 13px; }
 .md-figs div { background: #fff; border-radius: var(--radius); padding: 10px 6px; text-align: center; font-size: 11.5px; line-height: 1.25; color: var(--text-muted); }
 .md-figs b { display: block; font-size: 19px; color: var(--navy); margin-bottom: 2px; }
 .md-strip { display: flex; gap: 2px; height: 18px; border-radius: 9px; overflow: hidden; margin-top: 8px; }
@@ -3142,7 +3147,7 @@ table.data-table {
     <div class="login-logo">⚕</div>
     <div class="login-hospital">KIMS Hospital · Mahadevapura</div>
     <h1>Anaesthesia Department</h1>
-    <p class="sub">Case Registry &amp; Statistics <span style="opacity:0.6;">· v9.6</span></p>
+    <p class="sub">Case Registry &amp; Statistics <span style="opacity:0.6;">· v9.7</span></p>
     <label for="doctorSelect">Select your name</label>
     <select id="doctorSelect">
       <option value="">-- Choose doctor --</option>
@@ -3177,7 +3182,7 @@ table.data-table {
         <span class="nav-brand-icon">⚕</span>
         <div class="nav-brand-text">
           <span class="nav-brand-hospital">KIMS Mahadevapura</span>
-          <span class="nav-brand-name">Anaesthesia Registry <span style="opacity:0.55;font-weight:400;">v9.6</span></span>
+          <span class="nav-brand-name">Anaesthesia Registry <span style="opacity:0.55;font-weight:400;">v9.7</span></span>
         </div>
       </div>
       <button class="nav-btn" data-view="entry">✎ <span class="lbl-long">OT Case</span></button>
@@ -6496,7 +6501,7 @@ async function submitCase(e) {
     drugErrorHarm, drugErrorReported, drugErrorNarrative,
     // v7 quality indicators
     qualityFlags, qualityFlagCount: qualityFlags.length, reflectiveNote,
-    registryVersion: 'v9.6',
+    registryVersion: 'v9.7',
     createdAt: new Date().toISOString()
   };
 
@@ -7676,6 +7681,7 @@ function renderSecondAnaesthetistPanel() {
 function renderMyCases() {
   D2.mine();   // v9.3: personal mini dashboard
   renderAccount();   // v9.5
+  if (!document.getElementById('myOncallList').classList.contains('hidden')) renderMyOnCall();   // v9.7: the open list was not refreshed
   document.getElementById('myOncallCount').textContent = allOnCallEntries.filter(e => e.doctor === currentUser.name).length;
   const list = document.getElementById('myCasesList');
   const mine = allCases.filter(c => c.doctor === currentUser.name);
@@ -11142,12 +11148,34 @@ const D2 = (() => {
       ${T ? `<div class="md-sub">Main technique</div><div class="md-strip" aria-hidden="true">${parts.map(p => `<span style="flex:${dt[p[0]]} 0 0;background:${p[2]}"></span>`).join('')}</div>
       <div class="md-key">${parts.map(p => `<span><i style="background:${p[2]}"></i>${p[1]} <b>${pc(dt[p[0]], T) || '<1'}%</b></span>`).join('')}</div>
       <div class="md-sub">Busiest specialties</div><div class="md-key">${rank(dep.spec).slice(0, 3).map(([l, v]) => `<span>${escapeHtml(SHORT[l] || l)} <b>${num(v)}</b></span>`).join('')}</div>` : ''}</section>`;
-    const ever = everMine.map(c => c.date).filter(Boolean).sort();
+    // v9.7: my outside-OT work. Entries are logged under the name of the person who took the call
+    const allCalls = (allOnCallEntries || []).filter(e => e.doctor === me);
+    const cnt = (k, order) => { const m = {}; calls.forEach(e => { const v = e[k] || 'Not recorded'; m[v] = (m[v] || 0) + 1; });
+      return order ? order.concat('Not recorded').filter(x => m[x]).map(x => [x, m[x]]) : rank(m).slice(0, 5); };
+    const act = e => e.specificActivity === 'Other' ? (e.activityOther || 'Other') : (e.specificActivity || e.callType || '');
+    const bands = [...document.querySelectorAll('#view-oncall [data-group="oc_band"] [data-val]')].map(b => b.dataset.val);
+    const ocHrs = calls.reduce((t, e) => t + estimateMinutes(e.timeSpent), 0) / 60;
+    const oc6 = lastNMonths(6), ocM = oc6.map(m => allCalls.filter(e => String(e.date || '').startsWith(m.key)).length), ocX = Math.max(1, ...ocM);
+    const ocTrend = `<div class="md-months">${oc6.map((m, i) => `<div><b>${num(ocM[i])}</b><i style="height:${Math.max(2, Math.round(ocM[i] / ocX * 80))}px"></i>${escapeHtml(m.label)}</div>`).join('')}</div>`;
+    const recent = calls.slice().sort((a, b) => (String(b.date) + b.callTime).localeCompare(String(a.date) + a.callTime)).slice(0, 4)
+      .map(e => `<div class="md-row"><b>${escapeHtml(act(e))}</b><div class="md-dept">${escapeHtml([formatDate(e.date), e.callTime, e.location, e.timeSpent].filter(Boolean).join(' · '))}</div></div>`).join('');
+    const ocHtml = `<h2 class="md-sec" id="mdOutside">☎ My outside-OT work</h2>` + (!allCalls.length
+      ? '<div class="md-note md-oc-none">No outside-OT calls logged under your name yet. Add them under Outside OT and they will appear here.</div>'
+      : !calls.length ? `<div class="md-note md-oc-none">No outside-OT calls in this period. You have ${num(allCalls.length)} in all; the last was on ${escapeHtml(formatDate(allCalls.map(e => e.date).sort().pop()))}. <button type="button" class="chart-more" data-oc="all">Show all periods</button></div>`
+      : `<div class="md-note">Calls you logged, same period</div>
+        <div class="md-figs md-figs4">${[['Calls', num(calls.length)], ['Time spent, about', ocHrs >= 1 ? (Math.round(ocHrs * 10) / 10) + ' h' : Math.round(ocHrs * 60) + ' min'],
+          ['Urgent or emergency', num(calls.filter(e => /Urgent|Emergency/.test(e.urgency)).length)], ['At night', num(calls.filter(e => /^Night/.test(e.timeOfDayBand)).length)]].map(([l, v]) => `<div><b>${v}</b>${l}</div>`).join('')}</div>
+        <div class="md-grid md-three">
+          ${card('Outside-OT calls per month', 'Last 6 months; the current month is to date', ocTrend, '#7B1FA2')}
+          ${card('What I was called for', 'Activity', list(cnt('specificActivity'), calls.length) + '<div class="md-sub">Where</div>' + list(cnt('location'), calls.length), '#1565C0')}
+          ${card('When, and my latest calls', 'Time of day', list(cnt('timeOfDayBand', bands), calls.length) + '<div class="md-sub">Latest calls</div>' + recent + '<button type="button" class="chart-more" data-oc="list">See all my outside-OT entries</button>', '#B45309')}
+        </div>`);
+    const ever = everMine.map(c => c.date).concat(allCalls.map(e => e.date)).filter(Boolean).sort();
 
     const none = '<div class="md-row">No cases in this period.</div>';
     const names = { '1m': 'This month', '3m': '3 months', all: 'All' };
     const span = { '1m': 'This month to date', '3m': 'Since 1 ' + ms[0].label.replace(/ (\d\d)$/, ' 20$1'), all: 'All registry cases' }[minePeriod];
-    host.innerHTML = `<div class="md-hero"><h1>Welcome, ${escapeHtml(me)}</h1><p>${ever.length ? `You have been part of <b>${num(everMine.length)}</b> recorded cases since ${escapeHtml(formatDate(ever[0]))}.` : 'Your cases will appear here as you enter them.'}</p></div>
+    host.innerHTML = `<div class="md-hero"><h1>Welcome, ${escapeHtml(me)}</h1><p>${ever.length ? `You have been part of <b>${num(everMine.length)}</b> recorded cases${allCalls.length ? ` and logged <b>${num(allCalls.length)}</b> outside-OT ${allCalls.length === 1 ? 'call' : 'calls'}` : ''} since ${escapeHtml(formatDate(ever[0]))}.` : 'Your cases will appear here as you enter them.'}</p></div>
       <div class="md-periods" role="group" aria-label="Period">${Object.keys(names).map(k => `<button type="button" data-p="${k}" aria-pressed="${k === minePeriod}">${names[k]}</button>`).join('')}</div>
       <div class="md-note">${escapeHtml(span)} · includes cases as first or second anaesthetist</div>
       <div class="md-tiles">${tiles.map(([l, v, s], i) => `<div class="stat-card"><span class="md-ico" aria-hidden="true">${icons[i]}</span><div class="stat-label">${l}</div><div class="stat-value">${v}</div><div class="stat-sub">${s}</div></div>`).join('')}</div>
@@ -11156,6 +11184,7 @@ const D2 = (() => {
         ${card('My case mix', 'Top specialties', N ? list(top(tally(f, c => c.specialty)), N) + `<div class="md-sub">ASA grade</div>` + list(asaE, asaN) : none, '#7B1FA2')}
         ${card('My techniques', 'Main technique', N ? list(rank(tally(f, grp)), N) + `<div class="md-sub">Most frequent nerve blocks</div>` + (blocks.length ? list(top(blocks.reduce((m, b) => (m[b] = (m[b] || 0) + 1, m), {})), blocks.length) : '<div class="md-row">None in this period.</div>') : none, '#B45309')}
       </div>
+      ${ocHtml}
       ${depHtml}
       <h2 class="md-sec">🔍 Audit corner</h2>
       <div class="md-note">For learning and better records, not for ranking anyone.</div>
@@ -11163,6 +11192,10 @@ const D2 = (() => {
         ${card('My practice beside the department', 'The dark line is the department figure. Case mix differs, so this is not a target.', compare, '#00796B')}
         ${card('Fields I often leave blank', 'Cases entered as first anaesthetist, last 30 days', gapHtml, '#AD1457')}
       </div>`;
+    host.querySelectorAll('[data-oc]').forEach(b => b.addEventListener('click', () => {
+      if (b.dataset.oc === 'all') { minePeriod = 'all'; mine(); document.getElementById('mdOutside').scrollIntoView({ block: 'center' }); return; }
+      showMyTab('oncall'); document.querySelector('.md-list-title').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }));
     host.querySelectorAll('[data-p]').forEach(b => b.addEventListener('click', () => { minePeriod = b.dataset.p; mine(); host.querySelector(`[data-p="${minePeriod}"]`).focus(); }));
   }
 
