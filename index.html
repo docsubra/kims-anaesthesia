@@ -2994,6 +2994,14 @@ table.data-table {
 .cmp-bar { height: 8px; border-radius: 999px; background: #ECEFF1; overflow: hidden; }
 .cmp-bar > div { height: 100%; border-radius: 999px; }
 /* v9.2: dashboard sections */
+/* v9.14 */
+.pt-ini { max-width: 160px; text-transform: uppercase; }
+.pt-ini::placeholder { text-transform: none; }
+.nf-unit { display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 13px; color: var(--text-muted); }
+.nf-unit.hidden { display: none; }
+.nf-unit .input { max-width: 140px; }
+#n_lscs { margin: -6px 0 16px; }
+.nr-sub { margin: 18px 0 10px; font-size: 15px; }
 /* v9.12: critical illness block, Critical care and Organ donors tabs */
 .ci-box { background: #FFF7F5; border: 1.5px solid #F3C9C3; border-left: 5px solid #B3261E; border-radius: var(--radius-sm); padding: 14px; margin-bottom: 16px; }
 .ci-box.donor { background: #F1F9F1; border-color: #BFE0C1; border-left-color: #2E7D32; }
@@ -3256,7 +3264,7 @@ table.data-table {
     <div class="login-logo">⚕</div>
     <div class="login-hospital">KIMS Hospital · Mahadevapura</div>
     <h1>Anaesthesia Department</h1>
-    <p class="sub">Case Registry &amp; Statistics <span style="opacity:0.6;">· v9.13</span></p>
+    <p class="sub">Case Registry &amp; Statistics <span style="opacity:0.6;">· v9.14</span></p>
     <label for="doctorSelect">Select your name</label>
     <select id="doctorSelect">
       <option value="">-- Choose doctor --</option>
@@ -3291,7 +3299,7 @@ table.data-table {
         <span class="nav-brand-icon">⚕</span>
         <div class="nav-brand-text">
           <span class="nav-brand-hospital">KIMS Mahadevapura</span>
-          <span class="nav-brand-name">Anaesthesia Registry <span style="opacity:0.55;font-weight:400;">v9.13</span></span>
+          <span class="nav-brand-name">Anaesthesia Registry <span style="opacity:0.55;font-weight:400;">v9.14</span></span>
         </div>
       </div>
       <button class="nav-btn" data-view="entry">✎ <span class="lbl-long">OT Case</span></button>
@@ -3482,6 +3490,12 @@ table.data-table {
               <!-- v4.7: transplant typed into Procedure but category left as Standard -->
               <div class="kt-nudge hidden" id="ktNudge">This looks like a kidney transplant.
                 <button type="button" class="btn btn-sm btn-navy" id="ktNudgeBtn">Mark as transplant recipient</button></div>
+            </div>
+
+            <!-- v9.14: initials on every case except deceased donors -->
+            <div class="field" id="initialsField">
+              <label class="field-label" for="f_initials">Patient initials <span class="req">*</span> <span class="opt">(up to 4 letters, not the name)</span></label>
+              <input type="text" class="input pt-ini" id="f_initials" maxlength="4" placeholder="e.g. RK" autocapitalize="characters">
             </div>
 
             <!-- v9.13: age, sex and ASA moved here from section B -->
@@ -6504,6 +6518,7 @@ const CI = (() => {
     show('.ci-src', !a.donor && ill === 'Yes' && on(p, 'why').some(x => /^Sep/.test(x)));
     b.querySelectorAll('[data-dose]').forEach(l => l.classList.toggle('hidden', !ino.includes(l.dataset.dose)));
     const m = b.querySelector('.ci-mark'); m.className = 'ci-mark ' + (a.need ? 'req' : 'opt'); m.textContent = a.need ? '* needed for ICU or ASA IV–V' : '(optional)';
+    if (p === 'f') document.getElementById('initialsField').classList.toggle('hidden', a.donor);   // v9.14
     if (p === 'f') { const l = document.getElementById('organsLbl'), dn = getGroupValue('caseCategory') === 'Organ retrieval (donor)'; l.innerHTML = dn ? 'Organs retrieved' + (a.donor ? ' <span class="req">*</span>' : '') : 'Organ(s)'; }
   }
   function init(p) {
@@ -6583,6 +6598,23 @@ const NORA_KINDS = {
   bronch: ['Plain bronchoscopy', 'EBUS', 'Other'],
   radio: ['Brachytherapy', 'External radiotherapy', 'Other']
 };
+// v9.14: labour epidurals (did it work, resited, mixture, pump) and a change of plan in the cath lab
+const LAB = {
+  result: ['Worked well', 'Partly', 'Did not work'],
+  problem: ['One-sided', 'Patchy / missed segment', 'No block at all', 'Catheter came out', 'Catheter in a vessel', 'Pump or line problem', 'Other'],
+  mode: ['Intermittent boluses', 'Continuous infusion', 'PIEB', 'PCEA', 'PCA'],
+  la: { Bupivacaine: 0.5, Levobupivacaine: 0.5, Ropivacaine: 1 },   // highest % accepted
+  conc: ['0.0625', '0.08', '0.1', '0.125', '0.2'],
+  opioid: { Fentanyl: 10, Sufentanil: 2 },   // highest mcg/mL accepted
+  base: ['Normal saline', 'Ready-made bag', 'Other'],
+  pump: ['Syringe pump', 'Arcomed', 'BD BodyGuard', 'Micrel', 'Other pump', 'No pump, top-ups by hand']
+};
+const PLAN_WHY = ['Patient moving / not tolerating', 'Airway or breathing problem', 'Unstable or cardiac arrest', 'Longer or more complex procedure', 'Operator asked for GA', 'Other'];
+const labMix = c => [c.noraLA && c.noraLA !== 'None' ? c.noraLA + ' ' + c.noraLAConc + '%' : '', c.noraOpioid && c.noraOpioid !== 'None' ? c.noraOpioid.toLowerCase() + (c.noraOpioidConc ? ' ' + c.noraOpioidConc + ' mcg/mL' : c.noraOpioidDose ? ' ' + c.noraOpioidDose + ' mcg' : '') : ''].filter(Boolean).join(' + ');
+// How it ended, counting a resite
+const labEnd = c => { const x = c.noraResited === 'Yes' ? c.noraResiteResult : c.noraWorked; return x === 'Worked well' ? (c.noraResited === 'Yes' ? 'Worked after resiting' : 'Worked first time') : x === 'Partly' ? 'Only partly worked' : x ? 'Did not work' : ''; };
+const ptInitials = id => document.getElementById(id).value.replace(/[^a-z]/gi, '').toUpperCase().slice(0, 4);
+const formIsDonor = () => getGroupValue('caseCategory') === 'Organ retrieval (donor)' && getGroupValue('donorType') !== 'Living donor';
 const NF = (() => {
   const TECH = [['Sedation/MAC', 'Sedation / MAC'], ['GA', 'GA'], ['Spinal', 'Spinal'], ['Epidural', 'Epidural'], ['CSE', 'CSE'], ['Block', 'Nerve block'], ['Local+Monitoring', 'Monitoring only']];
   const AIRWAYS = ['Own airway', 'Face mask', 'Supraglottic airway (LMA)', 'Endotracheal tube', 'Tracheostomy'];
@@ -6590,7 +6622,7 @@ const NF = (() => {
     cath: { loc: 'Cath Lab', spec: 'Cardiology', kind: 'Type of procedure', proc: k => k === 'Other' ? '' : k, eg: 'e.g. PTCA to LAD' },
     mri: { loc: 'MRI', spec: 'Radiology', kind: 'Part scanned', proc: k => k === 'Other' ? 'MRI' : 'MRI ' + k.toLowerCase(), eg: 'e.g. MRI brain with contrast', air: AIRWAYS, contrast: true },
     bronch: { loc: 'Bronchoscopy', spec: 'Pulmonology', kind: 'Plain or EBUS', proc: k => k === 'Other' ? 'Bronchoscopy' : k, eg: 'e.g. EBUS with biopsy', air: AIRWAYS.concat('Rigid bronchoscope') },
-    labour: { loc: 'Labour Room', spec: 'Obstetrics', proc: () => 'Labour ' + (val('atype') === 'CSE' ? 'CSE' : 'epidural'), eg: 'Filled in for you if left blank', tech: ['Epidural', 'CSE'] },
+    labour: { loc: 'Labour Room', spec: 'Obstetrics', proc: () => 'Labour ' + ({ CSE: 'CSE', Spinal: 'spinal analgesia' }[val('atype')] || 'epidural'), eg: 'Filled in for you if left blank' },
     radio: { loc: 'Radiotherapy', spec: 'Radiation Oncology', kind: 'Brachytherapy or external', proc: k => k === 'Other' ? 'Radiotherapy' : k, eg: 'e.g. ICBT', session: true },
     other: { loc: '', spec: '', locs: ['CT', 'Endoscopy', 'Labour Room', 'ER', 'Ward', 'ICU', 'MICU', 'SICU', 'CCU', 'PICU', 'NICU'], eg: 'e.g. CT-guided biopsy' }
   };
@@ -6635,6 +6667,7 @@ const NF = (() => {
         ${field('GA technique', OPT, pills('gatech', ['Volatile', 'TIVA', 'Volatile + TIVA']), 'n_gaF', true)}
         ${field('Sedation level', OPT, pills('sed', MAC_SEDATION_LEVELS), 'n_sedF', true)}`)}
       ${card(4, 'Patient', `
+        ${field('Patient initials', REQ + ' <span class="opt">(up to 4 letters, not the name)</span>', '<input type="text" class="input pt-ini" id="n_initials" maxlength="4" placeholder="e.g. RK" aria-label="Patient initials" autocapitalize="characters">')}
         ${field('ASA grade', REQ, pills('asa', ['I', 'II', 'III', 'IV', 'V']), 'n_asaF')}
         <div class="row-2">${field('Age', REQ, `<div class="nf-age">${number('n_age', 'Age', 'min="0" max="999" step="0.5"')}<select class="input" id="n_ageUnit" aria-label="Age unit"><option>Years</option><option>Months</option><option>Weeks</option><option>Days</option></select></div>`)}
         ${field('Sex', OPT, pills('sex', ['M', 'F', 'Other']))}</div>
@@ -6673,24 +6706,56 @@ const NF = (() => {
       (s.kind ? field(s.kind, k === 'cath' ? REQ : OPT, pills('kind', NORA_KINDS[k])) : '') +
       (s.contrast ? field('Contrast given', OPT, pills('contrast', ['Yes', 'No'])) : '') +
       (s.session ? field('Session number', OPT, number('n_session', 'Session number', 'min="1" max="60" placeholder="e.g. 2"')) : '') +
-      (lab ? `${field('Level', OPT, pills('space', ['L1/2', 'L2/3', 'L3/4', 'L4/5']))}
+      (lab ? `${field('Type', REQ, pills('atype', [['Epidural', 'Epidural'], ['CSE', 'CSE'], ['Spinal', 'Spinal analgesia']]), 'n_typeF')}
+        ${field('Did it work?', REQ, pills('worked', LAB.result), 'n_workedF')}
+        ${field('What was wrong', OPT, checks('prob', LAB.problem), 'n_probF', true)}
+        ${field('Was it resited?', REQ, pills('resite', ['No', 'Yes']), 'n_resiteF')}
+        ${field('Did it work after resiting?', REQ, pills('resiteOk', LAB.result), 'n_resiteOkF', true)}
+        <div class="nf-sub">Drugs used</div>
+        ${field('Local anaesthetic', REQ, pills('la', [...Object.keys(LAB.la), ['None', 'None, opioid only']]), 'n_laF')}
+        ${field('Concentration', REQ, pills('laC', [...LAB.conc.map(x => [x, x + '%']), 'Other']) + `<div class="nf-unit hidden" id="n_laOF">${number('n_laO', 'Local anaesthetic concentration in percent', 'min="0" max="1" step="any" placeholder="e.g. 0.15"')}<span>%</span></div>`, 'n_laCF')}
+        ${field('Opioid added', REQ, pills('op', ['None', ...Object.keys(LAB.opioid), 'Other']) + `<div class="nf-unit hidden" id="n_opCF">${number('n_opC', 'Opioid strength in mcg per mL', 'min="0" max="10" step="any" placeholder="e.g. 2"')}<span>mcg/mL (optional)</span></div><div class="nf-unit hidden" id="n_opDF">${number('n_opD', 'Opioid dose in mcg', 'min="0" max="100" step="any" placeholder="e.g. 15"')}<span>mcg in all (optional)</span></div>`, 'n_opF')}
+        ${field('Solution made up in', OPT, pills('base', LAB.base), 'n_baseF')}
+        ${field('How it was used', REQ + ' <span class="opt">(tick all that apply)</span>', checks('mode', LAB.mode), 'n_modeF')}
+        ${field('Pump', REQ, pills('pump', LAB.pump), 'n_pumpF')}
+        <div class="nf-sub">The procedure</div>
+        ${field('Level', OPT, pills('space', ['L1/2', 'L2/3', 'L3/4', 'L4/5']))}
         <div class="row-2">${field('Attempts', OPT, number('n_att', 'Attempts', 'min="1" max="20" placeholder="1"'))}${field('Top-ups given', OPT, number('n_top', 'Number of top-ups', 'min="0" max="30" placeholder="0"'))}</div>
         ${field('Minutes you spent on top-ups', '<span class="opt">(optional, added to your time)</span>', number('n_topMin', 'Minutes spent on top-ups', 'min="0" max="600" placeholder="e.g. 20"'))}
-        ${field('Outcome', OPT, pills('outcome', ['Vaginal delivery', 'Assisted delivery', 'Caesarean', 'Not known yet']))}` : '') +
+        ${field('Delivery', OPT, pills('outcome', ['Vaginal delivery', 'Assisted delivery', ['Caesarean', 'Went for LSCS'], 'Not known yet']))}
+        <div class="nf-hint hidden" id="n_lscs">Save this epidural first, then enter the LSCS as its own case in <b>OT Case</b>.</div>` : '') +
       `<div class="field"><label class="field-label" for="n_proc">Procedure name ${OPT}</label><input type="text" class="input" id="n_proc" maxlength="120" placeholder="${a(s.eg)}"></div>` +
       field('Specialty', s.spec ? '<span class="opt">(change if needed)</span>' : REQ, select('n_spec', 'Specialty', JSON.parse(form.dataset.specs)));
     $('n_spec').value = s.spec;
     $('n_spec').addEventListener('change', () => { specTouched = true; });
-    $('nfTech').innerHTML = field('Technique', REQ, pills('atype', TECH.filter(t => !s.tech || s.tech.includes(t[0])))) +
+    // v9.14: labour analgesia has no Anaesthesia part
+    const cards = [...form.querySelectorAll('.nf-card')];
+    cards[2].classList.toggle('hidden', lab);
+    cards.filter(x => !x.classList.contains('hidden')).forEach((x, i) => { x.querySelector('h2 > span').textContent = i + 1; });
+    const off = lab ? EVENTS.slice(0, 4) : EVENTS.slice(2, 4);   // asked above instead
+    form.querySelectorAll('[data-nc="qi"]').forEach(x => { const h = off.includes(x.value); if (h) x.checked = false; x.closest('.chk').classList.toggle('hidden', h); });
+    $('nfTech').innerHTML = lab ? '' : field('Technique at the end', REQ, pills('atype', TECH)) +
+      (field('Did the plan change?', REQ, pills('plan', [['No', 'No, as planned'], ['Sedation to GA', 'Yes, sedation to GA'], ['Other change', 'Yes, another change']]), 'n_planF') + field('Why did it change?', REQ, pills('planWhy', PLAN_WHY), 'n_planWhyF', true)) +
       (s.air ? field('Airway used', OPT, pills('air', s.air)) : '');
     $('nfAfter').innerHTML = pills('dispo', lab ? ['Stayed in labour room', 'PACU → Ward', 'PACU → HDU', 'PACU → ICU'] : ['PACU → Ward', 'Direct ward (no PACU)', 'PACU → HDU', 'PACU → ICU', 'Direct ICU (no PACU)', 'Day care — home']);
     ['gatech', 'sed'].forEach(g => press(g, ''));
+    if (lab) press('ee', '');
     sync(); ttSync('n_');
   }
 
   const needA1c = () => site === 'cath' && ticked('cmb').some(v => DIABETES_COMORBS.includes(v));
   function sync() {
     const t = val('atype'), cmb = ticked('cmb'), cp = ticked('comp'), ev = ticked('qi'), sev = val('hypoSev');
+    if (site === 'labour') {
+      const sp = t === 'Spinal', none = document.querySelector('#n_laF [data-v="None"]');   // a single-shot spinal has no catheter, pump or resite
+      none.classList.toggle('hidden', !sp); if (!sp && val('la') === 'None') press('la', '');
+      ['n_resiteF', 'n_modeF', 'n_pumpF', 'n_baseF'].forEach(id => show(id, !sp));
+      ['Catheter came out', 'Catheter in a vessel', 'Pump or line problem'].forEach(x => { const b = [...document.querySelectorAll('[data-nc="prob"]')].find(y => y.value === x); if (sp) b.checked = false; b.closest('.chk').classList.toggle('hidden', sp); });
+      show('n_laCF', val('la') !== 'None');
+      show('n_probF', /Partly|not/.test(val('worked'))); show('n_resiteOkF', !sp && val('resite') === 'Yes');
+      show('n_laOF', val('laC') === 'Other'); show('n_opCF', !sp && !!LAB.opioid[val('op')]); show('n_opDF', sp && !!LAB.opioid[val('op')]); show('n_lscs', val('outcome') === 'Caesarean');
+    }
+    if (site !== 'labour') show('n_planWhyF', /change|GA/.test(val('plan')));
     show('n_gaF', t === 'GA'); show('n_sedF', t === 'Sedation/MAC');
     if (site === 'cath' && !specTouched) $('n_spec').value = val('kind') === 'Neuro and vascular' ? 'Interventional Neurology' : SITES.cath.spec;
     $('n_cmbN').textContent = cmb.length ? cmb.length + ' ticked' : 'none ticked';
@@ -6712,8 +6777,15 @@ const NF = (() => {
     miss(!v('n_date'), 'Date', 'n_date');
     miss(own <= 0, tt.unknown ? 'Duration' : tt.same ? 'Finish time (it is the same as the start)' : lab ? 'Start and finish times' : 'Wheel-in and wheel-out times', 'n_ttHint');
     miss(!location, 'Where', 'n_loc'); miss(site === 'cath' && !kind, 'Type of procedure', 'nfSite'); miss(!specialty, 'Specialty', 'n_spec');
-    miss(!ee, 'Elective or emergency', 'nfTech'); miss(!t, 'Technique', 'nfTech');
-    miss(!val('asa'), 'ASA grade', 'n_asaF'); miss(v('n_age') === '', 'Age', 'n_age');   // v9.13
+    miss(!lab && !ee, 'Elective or emergency', 'nfTech'); miss(!t, lab ? 'Type (epidural, CSE or spinal)' : 'Technique', lab ? 'n_typeF' : 'nfTech');
+    // v9.14
+    const plan = val('plan'), worked = val('worked'), sp = lab && t === 'Spinal', resited = !sp && val('resite') === 'Yes', la = val('la'), op = val('op');
+    if (lab) {
+      miss(!worked, 'Did it work', 'n_workedF'); miss(!sp && !val('resite'), 'Was it resited', 'n_resiteF'); miss(resited && !val('resiteOk'), 'Did it work after resiting', 'n_resiteOkF');
+      miss(!la, 'Local anaesthetic', 'n_laF'); miss(la !== 'None' && (!val('laC') || (val('laC') === 'Other' && !v('n_laO'))), 'Concentration', 'n_laCF'); miss(!op, 'Opioid (or None)', 'n_opF'); miss(!sp && !ticked('mode').length, 'How it was used', 'n_modeF'); miss(!sp && !val('pump'), 'Pump', 'n_pumpF');
+    }
+    if (!lab) { miss(!plan, 'Did the plan change', 'n_planF'); miss(plan && plan !== 'No' && !val('planWhy'), 'Why the plan changed', 'n_planWhyF'); }
+    miss(!ptInitials('n_initials'), 'Patient initials', 'n_initials'); miss(!val('asa'), 'ASA grade', 'n_asaF'); miss(v('n_age') === '', 'Age', 'n_age');   // v9.13
     const a1cRaw = v('n_a1c'), hbRaw = v('n_hb'), nd = $('n_a1cNd').classList.contains('on');
     miss(needA1c() && !a1cRaw && !nd, 'HbA1c (value or Not done)', 'n_a1c');
     const comp = ticked('comp'), hypo = comp.includes('Hypotension'), da = comp.includes('Unanticipated Difficult Airway'), de = comp.includes('Drug Error');
@@ -6724,19 +6796,29 @@ const NF = (() => {
     const ci = CI.collect('n'); ci.missing.forEach(m => miss(true, m, 'n_ci'));
     if (missing.length) return { missing };
     if (ci.error) return { error: ci.error, at: 'n_ci' };
+    const laC = lab && la !== 'None' ? parseFloat(val('laC') === 'Other' ? v('n_laO') : val('laC')) : null, opD = sp && LAB.opioid[op] && v('n_opD') !== '' ? parseFloat(v('n_opD')) : null, opC = lab && !sp && LAB.opioid[op] && v('n_opC') !== '' ? parseFloat(v('n_opC')) : null;
+    if (lab && la === 'None' && op === 'None') return { error: 'Choose a local anaesthetic, an opioid, or both.', at: 'n_laF' };
+    if (opD != null && !(opD > 0 && opD <= 100)) return { error: 'Please check the opioid dose. It should be in mcg, up to 100.', at: 'n_opF' };
+    if (lab && la !== 'None' && !(laC >= 0.01 && laC <= LAB.la[la])) return { error: `Please check the ${la.toLowerCase()} concentration. It should be in %, up to ${LAB.la[la]}.`, at: 'n_laCF' };
+    if (opC != null && !(opC > 0 && opC <= LAB.opioid[op])) return { error: `Please check the ${op.toLowerCase()} strength. It should be in mcg/mL, up to ${LAB.opioid[op]}.`, at: 'n_opF' };
+    if (plan === 'Sedation to GA' && t !== 'GA') return { error: 'The plan changed from sedation to GA, so the technique at the end should be GA.', at: 'nfTech' };
     const hb = hbRaw === '' ? null : parseFloat(hbRaw), hbErr = hb == null ? '' : hbRangeError(hb);
     if (hbErr) return { error: hbErr, at: 'n_hb' };
     const a1c = a1cRaw === '' ? null : parseFloat(a1cRaw);
     if (a1c != null && !(a1c >= 3 && a1c <= 20)) return { error: 'HbA1c should be the % value between 3 and 20. Please check.', at: 'n_a1c' };
     if (tt.odd && ttAccepted !== 'n' + tt.key) { ttAccepted = 'n' + tt.key; return { error: tt.odd + ' If it is right, press Save again.', at: 'n_ttHint' }; }
     const age = v('n_age'), unit = $('n_ageUnit').value, cmb = ticked('cmb'), qi = ticked('qi');
+    // the same answers also feed the quality indicators
+    if (worked === 'Did not work') qi.push(sp ? 'Failed spinal' : 'Failed epidural');
+    if (plan === 'Sedation to GA') qi.push('Unplanned conversion to GA'); else if (plan === 'Other change') qi.push('Change of anaesthesia plan');
     const sed = t === 'Sedation/MAC' ? val('sed') : '', att = lab ? int('n_att') : null;
     return { record: {
       id: 'c_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8), date: v('n_date'), doctor: currentUser.name, secondAnaesthetist: v('n_second') || null,
       specialty, location, procedure: v('n_proc') || (s.kind ? (kind ? s.proc(kind) : '') : s.proc ? s.proc() : ''),
       electiveEmergency: ee, anaesthesiaType: t, gaTechnique: t === 'GA' ? val('gatech') || null : null,
       sedationDepth: sed || null, macDetails: sed ? { type: 'Sedation given', level: sed } : null,
-      epiduralDetails: lab ? { level: 'Lumbar', attempts: att, lor: null } : null,
+      epiduralDetails: lab && !sp ? { level: 'Lumbar', attempts: att, lor: null } : null,
+      patientInitials: ptInitials('n_initials'),
       asaGrade: val('asa') || null, patientAge: age === '' ? null : parseFloat(age), ageUnit: unit, ageDays: age === '' ? null : computeAgeDays(age, unit), patientSex: val('sex') || null,
       patientFrom: val('from') || null, postopDispo: val('dispo'),
       durationMin: own + topMin, theatreTimes: tt.text,
@@ -6751,7 +6833,10 @@ const NF = (() => {
       ...ci.fields,
       noraSite: NORA[site].name, noraType: kind, noraContrast: val('contrast'), noraAirway: val('air'), noraSession: s.session ? int('n_session') : null,
       noraLevel: val('space'), noraTopUps: lab ? int('n_top') : null, noraTopUpMin: lab ? int('n_topMin') : null, noraOutcome: val('outcome'),
-      registryVersion: 'v9.13', createdAt: new Date().toISOString()
+      noraWorked: worked, noraProblem: /Partly|not/.test(worked) ? ticked('prob') : [], noraResited: sp ? '' : val('resite'), noraResiteResult: resited ? val('resiteOk') : '',
+      noraLA: la, noraLAConc: laC, noraOpioid: op, noraOpioidConc: opC, noraOpioidDose: opD, noraSolution: sp ? '' : val('base'), noraMode: sp || !lab ? [] : ticked('mode'), noraPump: sp ? '' : val('pump'),
+      noraPlanChange: plan, noraPlanReason: plan && plan !== 'No' ? val('planWhy') : '',
+      registryVersion: 'v9.14', createdAt: new Date().toISOString()
     } };
   }
 
@@ -6767,7 +6852,7 @@ const NF = (() => {
     btn.disabled = true; btn.textContent = 'SAVING...'; setSyncDot('syncing');
     try {
       if (isConfigured()) { await saveCaseToSheet(r); setSyncDot('ok'); }
-      showToast(isConfigured() ? NORA[site].name + ' case saved to Google Sheets ✓' : 'Saved locally (Google Sheets not configured)');
+      showToast(isConfigured() ? NORA[site].name + ' case saved to Google Sheets ✓' + (r.noraOutcome === 'Caesarean' ? ' Now enter the LSCS in OT Case.' : '') : 'Saved locally (Google Sheets not configured)');
     } catch (err) {
       console.error(err);
       const p = getPendingQueue(); p.push(r); setPendingQueue(p);
@@ -6808,7 +6893,7 @@ const NF = (() => {
       if (s) { if (s.dataset.site !== site) pick(s.dataset.site); return; }
       if (ev.target.closest('#n_a1cNd')) { const b = $('n_a1cNd'), on = !b.classList.contains('on'); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); if (on) $('n_a1c').value = ''; return; }
       const p = ev.target.closest('[data-ng] button');
-      if (p) { const g = p.parentElement.dataset.ng; press(g, p.classList.contains('on') ? '' : p.dataset.v); sync(); }   // a second tap clears it
+      if (p) { const g = p.parentElement.dataset.ng; press(g, p.classList.contains('on') ? '' : p.dataset.v); if (g === 'plan' && val('plan') === 'Sedation to GA') press('atype', 'GA'); sync(); }   // a second tap clears it
     });
     f.addEventListener('change', sync2);
     $('n_a1c').addEventListener('input', () => { if ($('n_a1c').value) { $('n_a1cNd').classList.remove('on'); $('n_a1cNd').setAttribute('aria-pressed', 'false'); } });
@@ -6823,7 +6908,9 @@ function noraDetailRows(c) {
   if (!c.noraSite) return [];
   const k = { 'Cath lab': 'Type of procedure', MRI: 'Part scanned', Bronchoscopy: 'Bronchoscopy type', Radiotherapy: 'Radiotherapy type' }[c.noraSite], has = v => v != null && v !== '';
   return [['NORA site', c.noraSite], [k, c.noraType], ['Contrast', c.noraContrast], ['Airway used', c.noraAirway], ['Session number', c.noraSession], ['Epidural level', c.noraLevel],
-    ['Top-ups', has(c.noraTopUps) || has(c.noraTopUpMin) ? [has(c.noraTopUps) ? c.noraTopUps + ' given' : '', has(c.noraTopUpMin) ? c.noraTopUpMin + ' min' : ''].filter(Boolean).join(' · ') : ''], ['Labour outcome', c.noraOutcome]]
+    ['Top-ups', has(c.noraTopUps) || has(c.noraTopUpMin) ? [has(c.noraTopUps) ? c.noraTopUps + ' given' : '', has(c.noraTopUpMin) ? c.noraTopUpMin + ' min' : ''].filter(Boolean).join(' · ') : ''], ['Labour outcome', c.noraOutcome],
+    ['Worked', c.noraWorked ? c.noraWorked + (v9Arr(c.noraProblem).length ? ': ' + v9Arr(c.noraProblem).join(', ') : '') : ''], ['Resited', c.noraResited === 'Yes' ? 'Yes; afterwards: ' + (c.noraResiteResult || '').toLowerCase() : c.noraResited], ['Mixture', labMix(c) + (c.noraSolution ? ' (' + c.noraSolution.toLowerCase() + ')' : '')], ['How it was used', v9Arr(c.noraMode).join(', ')], ['Pump', c.noraPump],
+    ['Plan changed', c.noraPlanChange && c.noraPlanChange !== 'No' ? c.noraPlanChange + (c.noraPlanReason ? ': ' + c.noraPlanReason.toLowerCase() : '') : c.noraPlanChange]]
     .filter(r => r[0] && has(r[1])).map(r => [r[0], escapeHtml(String(r[1]))]);
 }
 
@@ -6975,6 +7062,8 @@ async function submitCase(e) {
   if (!date) missing.push('Date');
   if (!specialty) missing.push('Specialty');
   if (!location) missing.push('Location');
+  const initials = formIsDonor() ? '' : ptInitials('f_initials');   // v9.14
+  if (!initials && !formIsDonor()) missing.push('Patient initials');
   if (age === '') missing.push('Patient age');   // v9.13
   if (!asa) missing.push('ASA grade');
   if (!ee) missing.push('Elective/Emergency');
@@ -6996,7 +7085,7 @@ async function submitCase(e) {
     if (hb.missing) hbShowProblem('Enter the Hb, or tap Not done', missing.length === 1);
     if (a1cMiss) a1cShowProblem(missing.length === 1);
     if (durationMin <= 0 && missing.length === 1) ttShow();   // v9.9
-    if (missing.every(m => m === 'Patient age' || m === 'ASA grade')) document.getElementById('f_age').scrollIntoView({ block: 'center' });
+    if (missing.every(m => m === 'Patient initials' || m === 'Patient age' || m === 'ASA grade')) document.getElementById(missing[0] === 'Patient initials' ? 'f_initials' : 'f_age').scrollIntoView({ block: 'center' });
     if (ci.missing.length && ci.missing.length === missing.length) CI.show('f');
     else if (noOrgan && missing.length === 1) document.getElementById('organsField').scrollIntoView({ block: 'center' });
     return;
@@ -7180,6 +7269,7 @@ async function submitCase(e) {
     id, date, doctor: currentUser.name, specialty, location,
     procedure, electiveEmergency: ee, anaesthesiaType: atype,
     addons, asaGrade: asa,
+    patientInitials: initials,
     patientAge: age === '' || age == null ? null : parseFloat(age),
     ageUnit, ageDays,
     comorbidities, comorbidityOther, comorbidityCount: comorbidities.length,
@@ -7211,7 +7301,7 @@ async function submitCase(e) {
     drugErrorHarm, drugErrorReported, drugErrorNarrative,
     // v7 quality indicators
     qualityFlags, qualityFlagCount: qualityFlags.length, reflectiveNote,
-    registryVersion: 'v9.13',
+    registryVersion: 'v9.14',
     createdAt: new Date().toISOString()
   };
 
@@ -8438,7 +8528,7 @@ function renderMyList(list, mine) {
         <div class="case-badges">
           ${isKT && c.ktRef ? `<span class="kt-ref-badge">${escapeHtml(c.ktRef)}</span>` : ''}
           <span class="badge badge-teal">${escapeHtml(c.anaesthesiaType || '')}</span>
-          <span class="badge ${c.electiveEmergency === 'Emergency' ? 'badge-emergency' : 'badge-elective'}">${escapeHtml(c.electiveEmergency)}</span>
+          ${c.electiveEmergency ? `<span class="badge ${c.electiveEmergency === 'Emergency' ? 'badge-emergency' : 'badge-elective'}">${escapeHtml(c.electiveEmergency)}</span>` : ''}
           ${hasComp ? `<span class="badge badge-complications">⚠ ${c.complications.length} comp</span>` : ''}
         </div>
       </div>
@@ -9048,7 +9138,7 @@ function renderDataTable() {
       <td>${escapeHtml(c.asaGrade || '—')}</td>
       <td>${escapeHtml(c.location || '')}</td>
       <td class="mono">${formatDuration(c.durationMin)}</td>
-      <td>${c.electiveEmergency === 'Emergency' ? '<span class="badge badge-emergency">Em</span>' : '<span class="badge badge-elective">El</span>'}</td>
+      <td>${c.electiveEmergency === 'Emergency' ? '<span class="badge badge-emergency">Em</span>' : c.electiveEmergency ? '<span class="badge badge-elective">El</span>' : '—'}</td>
       <td>${specialCount > 0 ? specialCount : '—'}</td>
       <td>${compCount > 0 ? `<span class="badge badge-complications">${compCount}</span>` : '—'}</td>
     </tr>`;
@@ -9070,7 +9160,8 @@ function openCaseModal(id) {
     </div>
     <div class="detail-row"><div class="k">Procedure</div><div class="v">${escapeHtml(c.procedure || '—')}</div></div>
     <div class="detail-row"><div class="k">Anaesthesia</div><div class="v">${escapeHtml(c.anaesthesiaType)}${c.addons && c.addons.length ? ' + ' + c.addons.map(escapeHtml).join(', ') : ''}</div></div>
-    <div class="detail-row"><div class="k">E/E</div><div class="v">${escapeHtml(c.electiveEmergency)}</div></div>
+    ${c.patientInitials ? `<div class="detail-row"><div class="k">Patient</div><div class="v">${escapeHtml(c.patientInitials)}</div></div>` : ''}
+    <div class="detail-row"><div class="k">E/E</div><div class="v">${escapeHtml(c.electiveEmergency || '—')}</div></div>
     <div class="detail-row"><div class="k">Duration</div><div class="v">${formatDuration(c.durationMin)}</div></div>
     ${ttText(c) ? `<div class="detail-row"><div class="k">In theatre</div><div class="v">${ttText(c)}${(x => x ? ' · ' + formatDuration(x) + ' out-of-hours' : '')(ttSplit([ttSpan(c)]).ooh)}</div></div>` : ''}
     ${renderCaseDetailHtml(c)}
@@ -9109,7 +9200,8 @@ function exportCsv() {
     // v9.11 — appended last
     'NORAType','NORAContrast','NORAAirway','NORASession','LabourLevel','LabourTopUps','LabourTopUpMin','LabourOutcome',
     // v9.12 — appended last
-    'CriticallyIll','CriticalReasons','SepsisSource','InotropesOnArrival','InotropeDoses','OtherSupport','Lactate','InotropesAtEnd','DonorEvents','OrgansFailing'
+    'CriticallyIll','CriticalReasons','SepsisSource','InotropesOnArrival','InotropeDoses','OtherSupport','Lactate','InotropesAtEnd','DonorEvents','OrgansFailing',
+    'EpiduralWorked','EpiduralProblem','EpiduralResited','AfterResite','EpiduralLA','EpiduralLAPercent','EpiduralOpioid','OpioidMcgPerMl','EpiduralSolution','EpiduralPump','PlanChanged','PlanChangeReason','LabourMode','OpioidDoseMcg','PatientInitials'
   ];
   const fmtJson = (obj) => obj ? Object.entries(obj).filter(([,v]) => v != null && v !== '').map(([k,v]) => k + ':' + v).join('; ') : '';
   const rows = filteredCases.map(c => [
@@ -9151,7 +9243,8 @@ function exportCsv() {
     ...(s => { if (!s) return ['', '', '', '', '', '']; const x = ttSplit([s]); return c.theatreTimes.split(' to ').concat(x.routine, x.evening, x.night, x.off); })(ttSpan(c)),
     noraSite(c) ? NORA[noraSite(c)].name : '',
     ...['noraType', 'noraContrast', 'noraAirway', 'noraSession', 'noraLevel', 'noraTopUps', 'noraTopUpMin', 'noraOutcome'].map(k => c[k] == null ? '' : c[k]),
-    ...['critIll', 'critReasons', 'critSource', 'arrivalInotropes', 'inotropeDoses', 'critSupport', 'critLactate', 'inotropesEnd', 'donorEvents', 'critOrgans'].map(k => Array.isArray(c[k]) ? c[k].join('; ') : c[k] == null ? '' : c[k])
+    ...['critIll', 'critReasons', 'critSource', 'arrivalInotropes', 'inotropeDoses', 'critSupport', 'critLactate', 'inotropesEnd', 'donorEvents', 'critOrgans',
+      'noraWorked', 'noraProblem', 'noraResited', 'noraResiteResult', 'noraLA', 'noraLAConc', 'noraOpioid', 'noraOpioidConc', 'noraSolution', 'noraPump', 'noraPlanChange', 'noraPlanReason', 'noraMode', 'noraOpioidDose', 'patientInitials'].map(k => Array.isArray(c[k]) ? c[k].join('; ') : c[k] == null ? '' : c[k])
   ]);
 
   const esc = v => {
@@ -11131,7 +11224,7 @@ function renderLast24() {
         <td>${escapeHtml(c.procedure || '—')}</td>
         <td>${escapeHtml(tech.filter(Boolean).join(' · '))}</td>
         <td>${escapeHtml(c.asaGrade || '—')}</td>
-        <td>${c.electiveEmergency === 'Emergency' ? '<span class="badge badge-emergency">Em</span>' : '<span class="badge badge-elective">El</span>'}</td>
+        <td>${c.electiveEmergency === 'Emergency' ? '<span class="badge badge-emergency">Em</span>' : c.electiveEmergency ? '<span class="badge badge-elective">El</span>' : '—'}</td>
         <td class="mono">${formatDuration(c.durationMin)}</td>
         <td>${flags.join(' ') || '—'}</td>
       </tr>`;
@@ -11276,6 +11369,7 @@ const D2 = (() => {
     'Ischaemic heart disease / prior MI': 'Ischaemic heart disease', 'On chemotherapy / radiotherapy': 'Chemo / radiotherapy', 'On anticoagulant / antiplatelet': 'Blood thinners',
     'Post-transplant / on immunosuppression': 'Immunosuppressed', 'Other (described in the case)': 'Other (free text)', 'Heart failure / cardiomyopathy': 'Heart failure', 'Coagulopathy / bleeding disorder': 'Bleeding disorder',
     'Recent respiratory infection': 'Recent chest infection', 'Arrhythmia / pacemaker / ICD': 'Arrhythmia / pacemaker', 'Raised intracranial pressure': 'Raised ICP', 'Bleeding / haemorrhagic shock': 'Bleeding / shock', 'Low BP needing more support': 'Low BP',
+    'Patient moving / not tolerating': 'Patient moving', 'Airway or breathing problem': 'Airway / breathing', 'Unstable or cardiac arrest': 'Unstable / arrest', 'Longer or more complex procedure': 'Longer procedure', 'Operator asked for GA': 'Operator asked', 'Patchy / missed segment': 'Patchy',
     'Peripheral nerve block catheter': 'Nerve block catheter', 'Fascial plane block catheter': 'Fascial plane catheter', 'PCA (Patient-Controlled Analgesia)': 'PCA',
     'Continuous Cardiac Output (PiCCO/LiDCO/FloTrac)': 'Continuous cardiac output', 'SSEP/MEP neuromonitoring': 'SSEP / MEP', 'Intraoperative TOE/TEE': 'TOE', 'Train-of-Four (TOF)': 'Train-of-four',
     'Unanticipated difficult airway': 'Difficult airway', 'Prolonged surgery (>2x expected)': 'Prolonged surgery', 'Surgical site issue (bleeding/swab count)': 'Surgical site issue',
@@ -11287,7 +11381,7 @@ const D2 = (() => {
     'Factor concentrate / fibrinogen': 'Factor / fibrinogen', 'Post-transplant procedure': 'Post-transplant'
   };
   /* ---------- v9.10: NORA ---------- */
-  const NO_NORA = 'No NORA work in this filter';
+  const NO_NORA = 'No NORA work in this filter', NO_LAB = 'Fills up as labour epidurals are entered from v9.14 on';
   // Calls carry no specialty or anaesthesia type, so those filters leave them out.
   // A call and a case with the same day, site and anaesthetist are the same work: only the case is counted.
   function noraData(f) {
@@ -11333,9 +11427,15 @@ const D2 = (() => {
         <div class="nr-tech">${cs.length ? 'Cases: ' + top : 'Outside-OT calls only'}</div>
         ${cs.length ? `<button type="button" class="chart-more" aria-expanded="false" data-list="${listKey('n_' + k, N_.name, cs, c => c.procedure || c.anaesthesiaType || '')}">Show cases (${num(cs.length)})</button>` : ''}</section>`; };
     const share = pc(d.cases.length, f.length);
+    // v9.14: labour analgesia that needed attention, and changes of plan
+    const cs = d.cases.map(x => x.r), lb = cs.filter(c => c.noraWorked), cp = cs.filter(c => c.noraPlanChange), sh = c => [labEnd(c), labMix(c), c.noraPump].filter(Boolean).join(' · ');
+    const watch = !lb.length && !cp.length ? '' : `<h3 class="nr-sub">Labour analgesia and change of plan</h3>` + tiles([['n_w1', '✅', 'Labour: worked first time', '#2E7D32', '#E3F4E4', lb.filter(c => labEnd(c) === 'Worked first time'), lb.length, sh],
+      ['n_w2', '⚠️', 'Labour: partly or not', '#A35F00', '#FFF0D6', lb.filter(c => c.noraWorked !== 'Worked well'), lb.length, sh], ['n_w3', '🔁', 'Labour: resited', '#AD1457', '#FCE3ED', lb.filter(c => c.noraResited === 'Yes'), lb.filter(c => c.noraResited).length, sh],
+      ['n_w4', '🔀', 'Sedation to GA', '#B3261E', '#FDE7E4', cp.filter(c => c.noraPlanChange === 'Sedation to GA'), cp.length, c => [c.noraSite, c.procedure, c.noraPlanReason].filter(Boolean).join(' · ')]]);
     host.innerHTML = `<div class="nr-hero"><h2>NORA: anaesthesia outside the operating theatres</h2><p>MRI, cath lab, bronchoscopy, labour analgesia, radiotherapy and other sites</p>
       <div class="nr-figs">${[[num(A.length), 'NORA in all'], [num(A.filter(x => String(x.r.date || '').startsWith(mk)).length), 'this month'], [share == null ? '—' : share + '%', 'of all cases'], [H + ' h', 'of work, about'], [num(A.filter(emer).length), 'emergencies'], [num(kids), 'children under 12']].map(([a, b]) => `<div><b>${a}</b>${b}</div>`).join('')}</div></div>
       ${A.length ? `<div class="cl-host"><div class="nr-grid">${noraKeys(d).map(card).join('')}</div><div class="cl-box" aria-live="polite"></div></div>` : `<div class="nr-note">${NO_NORA}.</div>`}
+      ${watch}
       <div class="nr-note">${d.skip ? 'Outside-OT calls are left out, because they cannot be sorted by the filter you chose.' : 'Outside-OT calls included: labour epidurals and procedural sedation. ' + (d.twice ? num(d.twice) + ' logged in both places ' + (d.twice === 1 ? 'is' : 'are') + ' counted once. ' : '') + 'Their hours are estimated from the time-spent range.'}</div>`;
   }
 
@@ -11386,7 +11486,7 @@ const D2 = (() => {
 
     { id: 'activity', icon: '📈', title: 'Activity and workload', charts: [
       { t: 'Cases per month', b: f => { const ms = months(); return { type: 'sv', labels: ms.map(m => m.label), series: [
-          { label: 'Elective', data: ms.map(m => inMonth(f, m).filter(c => c.electiveEmergency !== 'Emergency').length), color: C.teal },
+          { label: 'Elective (with labour epidurals)', data: ms.map(m => inMonth(f, m).filter(c => c.electiveEmergency !== 'Emergency').length), color: C.teal },
           { label: 'Emergency', data: ms.map(m => inMonth(f, m).filter(c => c.electiveEmergency === 'Emergency').length), color: C.amber }],
           note: '* current month, to date' }; } },
       { t: 'Anaesthesia hours per month', b: f => { const ms = months();
@@ -11403,7 +11503,7 @@ const D2 = (() => {
           return bars(e, { fmt: v => ktFmtMin(v), tip: i => e[i][2] + ' cases', note: 'Specialties with 10 or more cases' }); } },
       { t: 'Cases by day of week', b: f => { const a = [0, 0, 0, 0, 0, 0, 0], e = [0, 0, 0, 0, 0, 0, 0];
           f.forEach(c => { const d = ktDateOnly(c.date); if (d) (c.electiveEmergency === 'Emergency' ? e : a)[(d.getDay() + 6) % 7]++; });
-          return { type: 'sv', labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], series: [{ label: 'Elective', data: a, color: C.teal }, { label: 'Emergency', data: e, color: C.amber }] }; } },
+          return { type: 'sv', labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], series: [{ label: 'Elective (with labour epidurals)', data: a, color: C.teal }, { label: 'Emergency', data: e, color: C.amber }] }; } },
       { t: 'Emergency share by specialty', b: f => { const g = {}; f.forEach(c => { if (c.specialty) { const s = g[c.specialty] = g[c.specialty] || { n: 0, e: 0 }; s.n++; if (c.electiveEmergency === 'Emergency') s.e++; } });
           const e = Object.entries(g).filter(x => x[1].n >= 10).map(x => [x[0], pc(x[1].e, x[1].n), x[1]]).sort((a, b) => b[1] - a[1]);
           return bars(e, { fmt: v => v + '%', color: C.amber, tip: i => e[i][2].e + ' of ' + e[i][2].n, note: 'Specialties with 10 or more cases' }); } },
@@ -11450,6 +11550,17 @@ const D2 = (() => {
       { t: 'NORA by anaesthetist', b: f => { const d = noraData(f), a = tally(d.cases, x => [x.r.doctor, x.r.secondAnaesthetist]), b = tally(d.calls, x => x.r.doctor);
           const k = uniq(Object.keys(a).concat(Object.keys(b))).sort((x, y) => ((a[y] || 0) + (b[y] || 0)) - ((a[x] || 0) + (b[x] || 0)));
           return { type: 'sh', labels: k.map(shortDoc), series: [{ label: 'Cases', data: k.map(x => a[x] || 0), color: C.purple }, { label: 'Outside-OT calls', data: k.map(x => b[x] || 0), color: C.amber }], note: 'A shared case counts for both anaesthetists' }; }, e: NO_NORA },
+      // v9.14
+      { t: 'Labour analgesia: did it work', b: f => { const g = f.filter(c => c.noraWorked); return bars(['Worked first time', 'Worked after resiting', 'Only partly worked', 'Did not work'].map(l => [l, g.filter(c => labEnd(c) === l).length]), { of: g.length, color: NORA.labour.col, note: 'How it ended, counting a resite · ' + n(g.length, 'cases') }); }, e: NO_LAB },
+      { t: 'Labour analgesia: what went wrong', b: f => { const g = f.filter(c => v9Arr(c.noraProblem).length); return bars(rank(tally(g, c => v9Arr(c.noraProblem))), { of: g.length, color: C.red, note: n(g.length, 'cases') + ' with a reason ticked' }); }, e: NO_LAB },
+      { t: 'Labour analgesia: mixture used', b: f => { const g = f.filter(c => c.noraLA); return bars(rank(tally(g, c => labMix(c).replace('Levobupivacaine', 'Levo').replace('Bupivacaine', 'Bupi').replace('Ropivacaine', 'Ropi').replace('fentanyl', 'fent').replace('sufentanil', 'sufent').replace(' mcg/mL', ''))), { of: g.length, color: C.purple, note: 'Opioid strength in mcg/mL · ' + n(g.length, 'cases') }); }, e: NO_LAB },
+      { t: 'Labour analgesia: type', b: f => { const g = f.filter(c => c.noraWorked); return bars(['Epidural', 'CSE', 'Spinal'].map(l => [l, g.filter(c => c.anaesthesiaType === l).length]), { of: g.length, color: NORA.labour.col, note: n(g.length, 'cases') }); }, e: NO_LAB },
+      { t: 'Labour analgesia: how it was used', b: f => { const g = f.filter(c => v9Arr(c.noraMode).length); return bars(rank(tally(g, c => v9Arr(c.noraMode))), { of: g.length, color: C.blue, note: n(g.length, 'epidurals and CSEs') + ' · more than one can apply' }); }, e: NO_LAB },
+      { t: 'Labour analgesia: pump and result', b: f => { const g = f.filter(c => c.noraPump && c.noraWorked), k = rank(tally(g, c => c.noraPump)).map(x => x[0]), ok = c => labEnd(c) === 'Worked first time';
+          return { type: 'sh', labels: k.map(x => x.replace(', top-ups by hand', '')), series: [{ label: 'Worked first time', color: C.teal, data: k.map(p => g.filter(c => c.noraPump === p && ok(c)).length) }, { label: 'Partly, failed or resited', color: C.amber, data: k.map(p => g.filter(c => c.noraPump === p && !ok(c)).length) }], note: n(g.length, 'cases') + ' · small numbers, so read with care' }; }, e: NO_LAB },
+      { t: 'Did the plan change, by site', b: f => { const g = f.filter(c => c.noraPlanChange), ks = rank(tally(g, c => c.noraSite)).map(x => x[0]);
+          return { type: 'sh', labels: ks, series: [['As planned', 'No', C.grey], ['Sedation to GA', 'Sedation to GA', C.red], ['Another change', 'Other change', C.amber]].map(([label, v, color]) => ({ label, color, data: ks.map(k => g.filter(c => c.noraSite === k && c.noraPlanChange === v).length) })), note: n(g.length, 'cases') + ' with an answer, since v9.14' }; }, e: 'Fills up as NORA cases are entered from v9.14 on' },
+      { t: 'Why sedation became GA', b: f => { const g = f.filter(c => c.noraPlanChange === 'Sedation to GA'); return bars(rank(tally(g, c => c.noraPlanReason)), { of: g.length, color: C.red, note: n(g.length, 'cases') }); }, e: 'No change from sedation to GA in this filter' },
       { t: 'Labour analgesia: outcome', b: f => { const g = f.filter(c => noraSite(c) === 'labour' && c.noraOutcome); return bars(rank(tally(g, c => c.noraOutcome)), { of: g.length, color: NORA.labour.col, greys: ['Not known yet'], note: n(g.length, 'labour epidurals') + ' with an outcome entered' }); }, e: 'Fills up as labour epidurals are entered on the NORA form' },
       { t: 'MRI: part scanned', b: f => { const g = f.filter(c => noraSite(c) === 'mri' && c.noraType); return bars(rank(tally(g, c => c.noraType)), { of: g.length, color: NORA.mri.col, note: n(g.length, 'MRI cases') + ' with the part entered' }); }, e: 'Fills up as MRI cases are entered on the NORA form' },
       { t: 'Airway in MRI and bronchoscopy', b: f => { const g = f.filter(c => c.noraAirway); return bars(rank(tally(g, c => c.noraAirway)), { of: g.length, color: NORA.bronch.col, note: n(g.length, 'cases') + ' with the airway entered' }); }, e: 'Fills up as MRI and bronchoscopy cases are entered on the NORA form' },
@@ -12099,6 +12210,8 @@ const D2 = (() => {
         <div class="md-grid md-three">
           ${card('NORA per month', 'Last 6 months; the current month is to date', `<div class="md-months">${oc6.map((m, i) => `<div><b>${num(nM[i])}</b><i style="height:${Math.max(2, Math.round(nM[i] / nX * 80))}px"></i>${escapeHtml(m.label)}</div>`).join('')}</div>`, '#4A3AA8')}
           ${card('How I did them', 'Main technique', nC.length ? list(rank(tally(nC, noraTech)), nC.length) : '<div class="md-row">Outside-OT calls only.</div>', '#6A3FA0')}
+          ${(() => { const l = nC.filter(c => c.noraWorked), p = nC.filter(c => c.noraPlanChange), rw = (t, a, b) => `<div class="md-row"><b>${t}</b><div class="md-dept">${num(a)} of ${num(b)}</div></div>`;
+            return !l.length && !p.length ? '' : card('How they went', 'Labour analgesia and change of plan', (l.length ? rw('Labour analgesia that worked first time', l.filter(c => labEnd(c) === 'Worked first time').length, l.length) + rw('Resited', l.filter(c => c.noraResited === 'Yes').length, l.filter(c => c.noraResited).length) : '') + (p.length ? rw('Sedation to GA', p.filter(c => c.noraPlanChange === 'Sedation to GA').length, p.length) : ''), '#AD1457'); })()}
           ${card('Latest', 'Newest first', nLast + '<button type="button" class="chart-more" data-nora="list">See all my NORA cases</button>', '#0B7C86')}
         </div>${nD.calls.length ? `<div class="md-note">Includes ${num(nD.calls.length)} from the Outside OT log, which also ${nD.calls.length === 1 ? 'counts' : 'count'} under My outside-OT work.</div>` : ''}</section>`);
     // v9.12: my critically ill patients and organ donors; shown once there is one
