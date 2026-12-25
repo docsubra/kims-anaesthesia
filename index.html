@@ -2999,7 +2999,7 @@ table.data-table {
 .ci-box.donor { background: #F1F9F1; border-color: #BFE0C1; border-left-color: #2E7D32; }
 .ci-body { margin-top: 14px; }
 .ci-box.donor .ci-body { margin-top: 0; }
-.ci-body .field:last-child { margin-bottom: 0; }
+.ci-body > .field:last-child { margin-bottom: 0; }
 .ci-box .pill.on { background: #B3261E !important; border-color: #B3261E !important; color: #fff !important; }
 .ci-box.donor .pill.on { background: #2E7D32 !important; border-color: #2E7D32 !important; }
 .ci-mark.req { font-size: 12px; font-weight: 600; }
@@ -3256,7 +3256,7 @@ table.data-table {
     <div class="login-logo">⚕</div>
     <div class="login-hospital">KIMS Hospital · Mahadevapura</div>
     <h1>Anaesthesia Department</h1>
-    <p class="sub">Case Registry &amp; Statistics <span style="opacity:0.6;">· v9.12</span></p>
+    <p class="sub">Case Registry &amp; Statistics <span style="opacity:0.6;">· v9.13</span></p>
     <label for="doctorSelect">Select your name</label>
     <select id="doctorSelect">
       <option value="">-- Choose doctor --</option>
@@ -3291,7 +3291,7 @@ table.data-table {
         <span class="nav-brand-icon">⚕</span>
         <div class="nav-brand-text">
           <span class="nav-brand-hospital">KIMS Mahadevapura</span>
-          <span class="nav-brand-name">Anaesthesia Registry <span style="opacity:0.55;font-weight:400;">v9.12</span></span>
+          <span class="nav-brand-name">Anaesthesia Registry <span style="opacity:0.55;font-weight:400;">v9.13</span></span>
         </div>
       </div>
       <button class="nav-btn" data-view="entry">✎ <span class="lbl-long">OT Case</span></button>
@@ -3484,6 +3484,52 @@ table.data-table {
                 <button type="button" class="btn btn-sm btn-navy" id="ktNudgeBtn">Mark as transplant recipient</button></div>
             </div>
 
+            <!-- v9.13: age, sex and ASA moved here from section B -->
+            <div class="row-2">
+              <div class="field">
+                <label class="field-label">Patient Age <span class="req">*</span></label>
+                <input type="number" class="input" id="f_age" min="0" max="999" step="0.5" placeholder="e.g. 6" />
+                <div class="pill-grid age-unit-pills" data-group="ageUnit" style="margin-top:8px;">
+                  <button type="button" class="pill small" data-val="Days">Days</button>
+                  <button type="button" class="pill small" data-val="Weeks">Weeks</button>
+                  <button type="button" class="pill small" data-val="Months">Months</button>
+                  <button type="button" class="pill small on" data-val="Years">Years</button>
+                </div>
+                <div id="ageBandHint" style="font-size:11px;color:var(--teal-dark);margin-top:6px;min-height:14px;"></div>
+                <!-- v9 (from Ecity): neonates and infants -->
+                <div class="hidden" id="prematureField" style="margin-top:8px;padding:10px;background:#F5FBFA;border:1.5px solid var(--teal-light);border-radius:var(--radius-sm);">
+                  <label class="chk" style="border:none;background:transparent;padding:0;">
+                    <input type="checkbox" id="f_ex_premature"><span class="box"></span>
+                    <span class="lbl">Ex-premature (born &lt; 37 weeks)</span>
+                  </label>
+                  <div class="hidden" id="pcaField" style="margin-top:8px;">
+                    <label class="field-label" style="font-size:12px;">Post-conceptual age (weeks) <span class="opt">— apnoea risk if &lt; 60</span></label>
+                    <input type="number" class="input" id="f_pca_weeks" min="20" max="80" placeholder="e.g. 44" style="padding:8px;max-width:140px;">
+                  </div>
+                </div>
+              </div>
+              <div class="field">
+                <label class="field-label">Sex <span class="opt">(optional)</span></label>
+                <div class="pill-grid" data-group="sex">
+                  <button type="button" class="pill small" data-val="M">M</button>
+                  <button type="button" class="pill small" data-val="F">F</button>
+                  <button type="button" class="pill small" data-val="Other">Other</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="field">
+              <label class="field-label">ASA Grade <span class="req">*</span></label>
+              <div class="pill-grid" data-group="asa">
+                <button type="button" class="pill small" data-val="I">I</button>
+                <button type="button" class="pill small" data-val="II">II</button>
+                <button type="button" class="pill small" data-val="III">III</button>
+                <button type="button" class="pill small" data-val="IV">IV</button>
+                <button type="button" class="pill small" data-val="V">V</button>
+                <button type="button" class="pill small" data-val="VI">VI</button>
+              </div>
+            </div>
+
             <!-- v3: Patient came from -->
             <div class="field">
               <label class="field-label">Patient came from <span class="opt">(optional)</span></label>
@@ -3492,6 +3538,8 @@ table.data-table {
                 <button type="button" class="pill small" data-val="ICU">ICU</button>
               </div>
             </div>
+
+            <div class="ci-box" id="f_ci"></div><!-- v9.12: critically ill on arrival, built by CI -->
 
             <!-- v3: Second Anaesthetist -->
             <div class="field">
@@ -3551,8 +3599,6 @@ table.data-table {
                        maxlength="200" style="margin-top:10px;" />
               </div>
             </div>
-
-            <div class="ci-box" id="f_ci"></div><!-- v9.12: critically ill on arrival, built by CI -->
 
             <!-- v9.1: Pre-op Hb — value or "Not done", one of the two is required -->
             <div class="field" id="hbField">
@@ -3734,52 +3780,7 @@ table.data-table {
               <div style="font-size:11px;color:var(--text-soft);margin-top:6px;">Ticking either selects the neuraxial technique and opens its details, plus the GA technique.</div>
             </div>
 
-            <div class="field">
-              <label class="field-label">ASA Grade <span class="opt">(optional)</span></label>
-              <div class="pill-grid" data-group="asa">
-                <button type="button" class="pill small" data-val="I">I</button>
-                <button type="button" class="pill small" data-val="II">II</button>
-                <button type="button" class="pill small" data-val="III">III</button>
-                <button type="button" class="pill small" data-val="IV">IV</button>
-                <button type="button" class="pill small" data-val="V">V</button>
-                <button type="button" class="pill small" data-val="VI">VI</button>
-              </div>
-            </div>
-
-            <div class="row-2">
-              <div class="field">
-                <label class="field-label">Patient Age <span class="opt">(optional)</span></label>
-                <input type="number" class="input" id="f_age" min="0" max="999" step="0.5" placeholder="e.g. 6" />
-                <div class="pill-grid age-unit-pills" data-group="ageUnit" style="margin-top:8px;">
-                  <button type="button" class="pill small" data-val="Days">Days</button>
-                  <button type="button" class="pill small" data-val="Weeks">Weeks</button>
-                  <button type="button" class="pill small" data-val="Months">Months</button>
-                  <button type="button" class="pill small on" data-val="Years">Years</button>
-                </div>
-                <div id="ageBandHint" style="font-size:11px;color:var(--teal-dark);margin-top:6px;min-height:14px;"></div>
-                <!-- v9 (from Ecity): neonates and infants -->
-                <div class="hidden" id="prematureField" style="margin-top:8px;padding:10px;background:#F5FBFA;border:1.5px solid var(--teal-light);border-radius:var(--radius-sm);">
-                  <label class="chk" style="border:none;background:transparent;padding:0;">
-                    <input type="checkbox" id="f_ex_premature"><span class="box"></span>
-                    <span class="lbl">Ex-premature (born &lt; 37 weeks)</span>
-                  </label>
-                  <div class="hidden" id="pcaField" style="margin-top:8px;">
-                    <label class="field-label" style="font-size:12px;">Post-conceptual age (weeks) <span class="opt">— apnoea risk if &lt; 60</span></label>
-                    <input type="number" class="input" id="f_pca_weeks" min="20" max="80" placeholder="e.g. 44" style="padding:8px;max-width:140px;">
-                  </div>
-                </div>
-              </div>
-              <div class="field">
-                <label class="field-label">Sex <span class="opt">(optional)</span></label>
-                <div class="pill-grid" data-group="sex">
-                  <button type="button" class="pill small" data-val="M">M</button>
-                  <button type="button" class="pill small" data-val="F">F</button>
-                  <button type="button" class="pill small" data-val="Other">Other</button>
-                </div>
-              </div>
-            </div>
-
-          </div>
+                                  </div>
         </div>
 
         <div class="accordion" data-section="special">
@@ -6451,9 +6452,10 @@ function noraCallSite(e) {
    DCD is left out for now: only the choices were taken off the
    form, so that it can be brought back.
    ============================================================ */
-const CI_REASONS = ['Sepsis', 'Septic shock', 'Bleeding / haemorrhagic shock', 'Cardiogenic shock', 'Major trauma', 'Raised intracranial pressure', 'After cardiac arrest', 'Respiratory failure', 'Other'];
+const CI_REASONS = ['Sepsis', 'Septic shock', 'Bleeding / haemorrhagic shock', 'Cardiogenic shock', 'Other shock', 'Multiorgan failure', 'Respiratory failure', 'Major trauma', 'Raised intracranial pressure', 'After cardiac arrest', 'Other'];
+const CI_ORGANS = ['Lungs', 'Heart / circulation', 'Kidneys', 'Liver', 'Brain', 'Blood / clotting'];
 const CI_SOURCES = ['Abdomen', 'Chest', 'Urinary', 'Soft tissue / limb', 'Blood / line', 'Not known', 'Other'];
-const CI_SUPPORT = ['Ventilated', 'Dialysis / CRRT', 'IABP', 'ECMO'];
+const CI_SUPPORT = ['Ventilated', 'NIV / high-flow oxygen', 'Dialysis / CRRT', 'IABP', 'ECMO'];
 const CI_END = ['None at the end', 'Lower', 'Same', 'Higher', 'Started in theatre'];
 const CI_EVENTS = ['None', 'Low BP needing more support', 'Arrhythmia', 'Cardiac arrest'];
 // unit, and a limit above which the unit is probably wrong
@@ -6476,28 +6478,30 @@ const CI = (() => {
   function about(p) {
     const v = p === 'n' ? g => { const b = document.querySelector(`#noraForm [data-ng="${g}"] .on`); return b ? b.dataset.v : ''; } : g => getGroupValue({ from: 'patientFrom' }[g] || g) || '';
     const donor = p === 'f' && getGroupValue('caseCategory') === 'Organ retrieval (donor)' && getGroupValue('donorType') !== 'Living donor';
-    return { donor, need: !donor && (v('from') === 'ICU' || /^(IV|V)$/.test(v('asa'))) };
+    return { donor, icu: !donor && v('from') === 'ICU', need: !donor && (v('from') === 'ICU' || /^(IV|V)$/.test(v('asa'))) };
   }
   function build(p) {
     box(p).innerHTML = `
       <div class="ci-ask"><div class="field-label">Critically ill on arrival? <span class="ci-mark opt"></span></div>${pick('ill', ['Yes', 'No'])}</div>
       <div class="ci-body hidden">
-        ${fld('ci-pt', 'Why', true, pick('why', CI_REASONS, true))}
+        ${fld('ci-yes', 'Why', true, pick('why', CI_REASONS, true))}
+        ${fld('ci-org', 'Organs failing', false, pick('org', CI_ORGANS, true))}
         ${fld('ci-src', 'Source of sepsis', false, pick('src', CI_SOURCES))}
         ${fld('', 'Inotropes and vasopressors on arrival', true, pick('ino', ['None', ...Object.keys(CI_DRUGS), 'Other'], true))}
         <div class="ci-doses">${Object.entries(CI_DRUGS).map(([d, [u]]) => `<label class="hidden" data-dose="${d}"><span>${d}</span><input type="number" class="input" min="0" step="any" placeholder="dose"><em>${u}</em></label>`).join('')}
           <label class="hidden" data-dose="Other"><span>Other</span><input type="text" class="input" maxlength="60" placeholder="name and dose"></label></div>
-        ${fld('ci-pt', 'Other support on arrival', false, pick('sup', CI_SUPPORT, true))}
-        ${fld('ci-pt ci-lac', 'Latest lactate (mmol/L)', false, '<input type="number" class="input" min="0" max="30" step="0.1" placeholder="e.g. 3.2" aria-label="Latest lactate in mmol/L">')}
-        ${fld('ci-pt', 'Inotrope support at the end', false, pick('end', CI_END))}
+        ${fld('ci-yes', 'Organ support on arrival', false, pick('sup', CI_SUPPORT, true))}
+        ${fld('ci-yes ci-lac', 'Latest lactate (mmol/L)', false, '<input type="number" class="input" min="0" max="30" step="0.1" placeholder="e.g. 3.2" aria-label="Latest lactate in mmol/L">')}
+        ${fld('ci-yes', 'Inotrope support at the end', false, pick('end', CI_END))}
         ${fld('ci-dn', 'Events during retrieval', false, pick('evt', CI_EVENTS, true))}
       </div>`;
   }
   function sync(p) {
     const b = box(p), a = about(p), ill = on(p, 'ill')[0], ino = on(p, 'ino'), show = (sel, x) => b.querySelectorAll(sel).forEach(e => e.classList.toggle('hidden', !x));
     b.classList.toggle('donor', a.donor);
-    show('.ci-ask', !a.donor); show('.ci-body', a.donor || ill === 'Yes'); show('.ci-pt', !a.donor); show('.ci-dn', a.donor);
-    show('.ci-src', !a.donor && on(p, 'why').some(x => /^Sep/.test(x)));
+    show('.ci-ask', !a.donor); show('.ci-body', a.donor || a.icu || ill === 'Yes'); show('.ci-yes', !a.donor && ill === 'Yes'); show('.ci-dn', a.donor);
+    show('.ci-org', !a.donor && ill === 'Yes' && on(p, 'why').includes('Multiorgan failure'));
+    show('.ci-src', !a.donor && ill === 'Yes' && on(p, 'why').some(x => /^Sep/.test(x)));
     b.querySelectorAll('[data-dose]').forEach(l => l.classList.toggle('hidden', !ino.includes(l.dataset.dose)));
     const m = b.querySelector('.ci-mark'); m.className = 'ci-mark ' + (a.need ? 'req' : 'opt'); m.textContent = a.need ? '* needed for ICU or ASA IV–V' : '(optional)';
     if (p === 'f') { const l = document.getElementById('organsLbl'), dn = getGroupValue('caseCategory') === 'Organ retrieval (donor)'; l.innerHTML = dn ? 'Organs retrieved' + (a.donor ? ' <span class="req">*</span>' : '') : 'Organ(s)'; }
@@ -6514,6 +6518,8 @@ const CI = (() => {
       g.querySelectorAll('button').forEach(x => { if (x !== b && (!g.dataset.multi || b.dataset.v === 'None' || x.dataset.v === 'None')) set(x, false); });
       if (g.dataset.cg === 'why' && !was && /^Sep/.test(b.dataset.v)) g.querySelectorAll('button').forEach(x => { if (x !== b && /^Sep/.test(x.dataset.v)) set(x, false); });
       set(b, !was);
+      // an inotrope on arrival means the patient is critically ill
+      if (g.dataset.cg === 'ino' && !was && b.dataset.v !== 'None' && !about(p).donor && !on(p, 'ill').length) box(p).querySelector('[data-cg="ill"] [data-v="Yes"]').click();
     });
     sync(p);
   }
@@ -6526,12 +6532,12 @@ const CI = (() => {
   // { missing: [...], error, fields }
   function collect(p) {
     sync(p);
-    const a = about(p), b = box(p), ill = a.donor ? '' : on(p, 'ill')[0] || '', open = a.donor || ill === 'Yes', missing = [];
+    const a = about(p), b = box(p), ill = a.donor ? '' : on(p, 'ill')[0] || '', open = a.donor || a.icu || ill === 'Yes', missing = [];
     if (a.need && !ill) missing.push('Critically ill on arrival (Yes or No)');
     const why = ill === 'Yes' ? on(p, 'why') : [], ino = open ? on(p, 'ino') : [];
     if (ill === 'Yes' && !why.length) missing.push('Why critically ill');
     if (open && !ino.length) missing.push('Inotropes on arrival (or None)');
-    let error = '';
+    let error = ill === 'No' && ino.some(x => x !== 'None') ? 'Inotropes are ticked, so please change Critically ill to Yes, or tap None.' : '';
     const doses = ino.filter(d => d !== 'None').map(d => {
       const v = b.querySelector(`[data-dose="${d}"] input`).value.trim();
       if (v === '') return '';
@@ -6543,7 +6549,7 @@ const CI = (() => {
     const lac = b.querySelector('.ci-lac input').value, l = ill === 'Yes' && lac !== '' ? parseFloat(lac) : null;
     if (l != null && !(l >= 0 && l <= 30)) error = error || 'Lactate should be in mmol/L, between 0 and 30. Please check.';
     return { missing, error, fields: {
-      critIll: ill, critReasons: why, critSource: why.some(x => /^Sep/.test(x)) ? on(p, 'src')[0] || '' : '',
+      critIll: ill, critReasons: why, critOrgans: why.includes('Multiorgan failure') ? on(p, 'org') : [], critSource: why.some(x => /^Sep/.test(x)) ? on(p, 'src')[0] || '' : '',
       arrivalInotropes: ino, inotropeDoses: doses, critSupport: ill === 'Yes' ? on(p, 'sup') : [], critLactate: l,
       inotropesEnd: ill === 'Yes' ? on(p, 'end')[0] || '' : '', donorEvents: a.donor ? on(p, 'evt') : []
     } };
@@ -6559,7 +6565,7 @@ function ciDetailRows(c) {
   const a = k => v9Arr(c[k]).join(', '), rows = [];
   if (c.critIll) rows.push(['Critically ill on arrival', c.critIll === 'Yes' ? 'Yes: ' + a('critReasons') + (c.critSource ? ' (source: ' + c.critSource.toLowerCase() + ')' : '') : 'No']);
   if (v9Arr(c.arrivalInotropes).length) rows.push(['Inotropes on arrival', v9Arr(c.arrivalInotropes).join(', ')]);
-  [['Doses', a('inotropeDoses')], ['Other support on arrival', a('critSupport')], ['Lactate', c.critLactate == null || c.critLactate === '' ? '' : c.critLactate + ' mmol/L'], ['Inotropes at the end', c.inotropesEnd], ['Events during retrieval', a('donorEvents')]].forEach(r => { if (r[1]) rows.push(r); });
+  [['Organs failing', a('critOrgans')], ['Doses', a('inotropeDoses')], ['Organ support on arrival', a('critSupport')], ['Lactate', c.critLactate == null || c.critLactate === '' ? '' : c.critLactate + ' mmol/L'], ['Inotropes at the end', c.inotropesEnd], ['Events during retrieval', a('donorEvents')]].forEach(r => { if (r[1]) rows.push(r); });
   return rows.map(r => [r[0], escapeHtml(String(r[1]))]);
 }
 
@@ -6629,8 +6635,8 @@ const NF = (() => {
         ${field('GA technique', OPT, pills('gatech', ['Volatile', 'TIVA', 'Volatile + TIVA']), 'n_gaF', true)}
         ${field('Sedation level', OPT, pills('sed', MAC_SEDATION_LEVELS), 'n_sedF', true)}`)}
       ${card(4, 'Patient', `
-        ${field('ASA grade', OPT, pills('asa', ['I', 'II', 'III', 'IV', 'V']))}
-        <div class="row-2">${field('Age', OPT, `<div class="nf-age">${number('n_age', 'Age', 'min="0" max="999" step="0.5"')}<select class="input" id="n_ageUnit" aria-label="Age unit"><option>Years</option><option>Months</option><option>Weeks</option><option>Days</option></select></div>`)}
+        ${field('ASA grade', REQ, pills('asa', ['I', 'II', 'III', 'IV', 'V']), 'n_asaF')}
+        <div class="row-2">${field('Age', REQ, `<div class="nf-age">${number('n_age', 'Age', 'min="0" max="999" step="0.5"')}<select class="input" id="n_ageUnit" aria-label="Age unit"><option>Years</option><option>Months</option><option>Weeks</option><option>Days</option></select></div>`)}
         ${field('Sex', OPT, pills('sex', ['M', 'F', 'Other']))}</div>
         ${field('Came from', OPT, pills('from', ['Ward', 'ICU', 'ER', 'Home / day care']))}
         <div class="ci-box" id="n_ci"></div>
@@ -6707,6 +6713,7 @@ const NF = (() => {
     miss(own <= 0, tt.unknown ? 'Duration' : tt.same ? 'Finish time (it is the same as the start)' : lab ? 'Start and finish times' : 'Wheel-in and wheel-out times', 'n_ttHint');
     miss(!location, 'Where', 'n_loc'); miss(site === 'cath' && !kind, 'Type of procedure', 'nfSite'); miss(!specialty, 'Specialty', 'n_spec');
     miss(!ee, 'Elective or emergency', 'nfTech'); miss(!t, 'Technique', 'nfTech');
+    miss(!val('asa'), 'ASA grade', 'n_asaF'); miss(v('n_age') === '', 'Age', 'n_age');   // v9.13
     const a1cRaw = v('n_a1c'), hbRaw = v('n_hb'), nd = $('n_a1cNd').classList.contains('on');
     miss(needA1c() && !a1cRaw && !nd, 'HbA1c (value or Not done)', 'n_a1c');
     const comp = ticked('comp'), hypo = comp.includes('Hypotension'), da = comp.includes('Unanticipated Difficult Airway'), de = comp.includes('Drug Error');
@@ -6744,7 +6751,7 @@ const NF = (() => {
       ...ci.fields,
       noraSite: NORA[site].name, noraType: kind, noraContrast: val('contrast'), noraAirway: val('air'), noraSession: s.session ? int('n_session') : null,
       noraLevel: val('space'), noraTopUps: lab ? int('n_top') : null, noraTopUpMin: lab ? int('n_topMin') : null, noraOutcome: val('outcome'),
-      registryVersion: 'v9.12', createdAt: new Date().toISOString()
+      registryVersion: 'v9.13', createdAt: new Date().toISOString()
     } };
   }
 
@@ -6968,6 +6975,8 @@ async function submitCase(e) {
   if (!date) missing.push('Date');
   if (!specialty) missing.push('Specialty');
   if (!location) missing.push('Location');
+  if (age === '') missing.push('Patient age');   // v9.13
+  if (!asa) missing.push('ASA grade');
   if (!ee) missing.push('Elective/Emergency');
   if (!atype) missing.push('Anaesthesia Type');
   if (durationMin <= 0) missing.push(tt.unknown ? 'Duration' : tt.same ? 'Wheel-out (it is the same as wheel-in)' : 'Wheel-in and wheel-out times');
@@ -6987,6 +6996,7 @@ async function submitCase(e) {
     if (hb.missing) hbShowProblem('Enter the Hb, or tap Not done', missing.length === 1);
     if (a1cMiss) a1cShowProblem(missing.length === 1);
     if (durationMin <= 0 && missing.length === 1) ttShow();   // v9.9
+    if (missing.every(m => m === 'Patient age' || m === 'ASA grade')) document.getElementById('f_age').scrollIntoView({ block: 'center' });
     if (ci.missing.length && ci.missing.length === missing.length) CI.show('f');
     else if (noOrgan && missing.length === 1) document.getElementById('organsField').scrollIntoView({ block: 'center' });
     return;
@@ -7201,7 +7211,7 @@ async function submitCase(e) {
     drugErrorHarm, drugErrorReported, drugErrorNarrative,
     // v7 quality indicators
     qualityFlags, qualityFlagCount: qualityFlags.length, reflectiveNote,
-    registryVersion: 'v9.12',
+    registryVersion: 'v9.13',
     createdAt: new Date().toISOString()
   };
 
@@ -9099,7 +9109,7 @@ function exportCsv() {
     // v9.11 — appended last
     'NORAType','NORAContrast','NORAAirway','NORASession','LabourLevel','LabourTopUps','LabourTopUpMin','LabourOutcome',
     // v9.12 — appended last
-    'CriticallyIll','CriticalReasons','SepsisSource','InotropesOnArrival','InotropeDoses','OtherSupport','Lactate','InotropesAtEnd','DonorEvents'
+    'CriticallyIll','CriticalReasons','SepsisSource','InotropesOnArrival','InotropeDoses','OtherSupport','Lactate','InotropesAtEnd','DonorEvents','OrgansFailing'
   ];
   const fmtJson = (obj) => obj ? Object.entries(obj).filter(([,v]) => v != null && v !== '').map(([k,v]) => k + ':' + v).join('; ') : '';
   const rows = filteredCases.map(c => [
@@ -9141,7 +9151,7 @@ function exportCsv() {
     ...(s => { if (!s) return ['', '', '', '', '', '']; const x = ttSplit([s]); return c.theatreTimes.split(' to ').concat(x.routine, x.evening, x.night, x.off); })(ttSpan(c)),
     noraSite(c) ? NORA[noraSite(c)].name : '',
     ...['noraType', 'noraContrast', 'noraAirway', 'noraSession', 'noraLevel', 'noraTopUps', 'noraTopUpMin', 'noraOutcome'].map(k => c[k] == null ? '' : c[k]),
-    ...['critIll', 'critReasons', 'critSource', 'arrivalInotropes', 'inotropeDoses', 'critSupport', 'critLactate', 'inotropesEnd', 'donorEvents'].map(k => Array.isArray(c[k]) ? c[k].join('; ') : c[k] == null ? '' : c[k])
+    ...['critIll', 'critReasons', 'critSource', 'arrivalInotropes', 'inotropeDoses', 'critSupport', 'critLactate', 'inotropesEnd', 'donorEvents', 'critOrgans'].map(k => Array.isArray(c[k]) ? c[k].join('; ') : c[k] == null ? '' : c[k])
   ]);
 
   const esc = v => {
@@ -11341,10 +11351,10 @@ const D2 = (() => {
     const f = filteredCases || [], g = f.filter(isCrit), mk = iso(new Date()).slice(0, 7), ask = f.filter(critAsked), show = c => c.procedure || c.anaesthesiaType || '';
     const lac = g.map(c => parseFloat(c.critLactate)).filter(x => !isNaN(x)), sup = k => g.filter(c => v9Arr(c.critSupport).includes(k));
     document.getElementById('criticalPanel').innerHTML = hero('Critically ill on arrival', 'Sepsis, shock, trauma and other patients who came to us already very sick',
-      [[num(g.length), 'critically ill'], [num(g.filter(c => String(c.date).startsWith(mk)).length), 'this month'], [num(g.filter(c => c.electiveEmergency === 'Emergency').length), 'emergencies'], [num(sup('Dialysis / CRRT').length), 'on dialysis'], [lac.length ? v9Median(lac).toFixed(1) : '—', 'median lactate'], [num(f.filter(c => c.patientFrom === 'ICU' && !isDeceasedDonor(c)).length), 'came from ICU']]) +
+      [[num(g.length), 'critically ill'], [num(g.filter(c => String(c.date).startsWith(mk)).length), 'this month'], [num(g.filter(c => v9Arr(c.critReasons).some(x => /shock/i.test(x))).length), 'in shock'], [num(g.filter(c => v9Arr(c.critReasons).includes('Multiorgan failure')).length), 'multiorgan failure'], [num(sup('Dialysis / CRRT').length), 'on dialysis'], [lac.length ? v9Median(lac).toFixed(1) : '—', 'median lactate']]) +
       (g.length ? tiles([['c_sep', '🦠', 'Sepsis or septic shock', '#B3261E', '#FDE7E4', g.filter(CI_SEPTIC), g.length, show], ['c_ino', '💉', 'On inotropes', '#6A3FA0', '#EEE5FA', g.filter(c => ciInotropes(c).length), g.length, c => ciInotropes(c).join(' + ')],
         ['c_ven', '🫁', 'Ventilated', '#1E5A9F', '#E1EDFB', sup('Ventilated'), g.length, show], ['c_up', '📈', 'More support at the end', '#A35F00', '#FFF0D6', g.filter(c => /Higher|Started/.test(c.inotropesEnd)), g.length, show]]) : `<div class="nr-note">${NO_CRIT}.</div>`) +
-      `<div class="nr-note">Recorded since v9.12. The question is required for patients from ICU or ASA IV–V${ask.length ? ': answered in ' + num(ask.filter(c => c.critIll).length) + ' of ' + num(ask.length) : ''}. Organ donors are on their own tab.</div>`;
+      `<div class="nr-note">Recorded since v9.12. The question is required for patients from ICU or ASA IV–V${ask.length ? ': answered in ' + num(ask.filter(c => c.critIll).length) + ' of ' + num(ask.length) : ''}. ${num(f.filter(c => c.patientFrom === 'ICU' && !isDeceasedDonor(c)).length)} patients in this filter came from ICU. Organ donors are on their own tab.</div>`;
   }
   const critAsked = c => atLeast(c, 9, 12) && !isDeceasedDonor(c) && (c.patientFrom === 'ICU' || /^(IV|V)$/.test(c.asaGrade || ''));
   function donors() {
@@ -11455,6 +11465,8 @@ const D2 = (() => {
       { t: 'Critically ill on arrival, per month', b: f => { const ms = months(), g = f.filter(isCrit); return { type: 'sv', labels: ms.map(m => m.label), series: [{ label: 'Sepsis or septic shock', color: C.red, data: ms.map(m => inMonth(g, m).filter(CI_SEPTIC).length) }, { label: 'Other reasons', color: C.amber, data: ms.map(m => inMonth(g, m).filter(c => !CI_SEPTIC(c)).length) }], note: 'Recorded since v9.12 · * to date' }; }, e: NO_CRIT },
       { t: 'Why they were critically ill', b: f => { const g = f.filter(isCrit); return bars(rank(tally(g, c => v9Arr(c.critReasons))), { of: g.length, color: C.red, note: n(g.length, 'cases') + ' · a case can have more than one reason' }); }, e: NO_CRIT },
       { t: 'Inotropes on arrival', b: f => { const g = f.filter(isCrit); return bars(rank(tally(g, c => v9Arr(c.arrivalInotropes))), { of: g.length, color: C.purple, greys: ['None'], note: 'Share of critically ill cases · donors are not included' }); }, e: NO_CRIT },
+      { t: 'Organ support on arrival', b: f => { const g = f.filter(isCrit), h = g.filter(c => v9Arr(c.critSupport).length); return bars(rank(tally(h, c => v9Arr(c.critSupport))), { of: g.length, color: C.teal, note: 'Share of the ' + n(g.length, 'critically ill cases') }); }, e: 'No organ support recorded in this filter' },
+      { t: 'Organs failing in multiorgan failure', b: f => { const g = f.filter(c => isCrit(c) && v9Arr(c.critOrgans).length); return bars(rank(tally(g, c => v9Arr(c.critOrgans))), { of: g.length, color: C.amber, note: n(g.length, 'cases with organs ticked') + ' · since v9.13' }); }, e: 'No multiorgan failure with organs ticked' },
       { t: 'How many inotropes', b: f => { const g = f.filter(isCrit), k = c => Math.min(3, ciInotropes(c).length); return bars(['None', 'One', 'Two', 'Three or more'].map((l, i) => [l, g.filter(c => k(c) === i).length]), { of: g.length, color: C.blue, greys: ['None'], note: n(g.length, 'cases') }); }, e: NO_CRIT },
       { t: 'Noradrenaline dose on arrival', b: f => { const d = f.filter(isCrit).map(noradDose).filter(x => x != null); return bars([['Below 0.1', d.filter(x => x < .1).length], ['0.1 to 0.25', d.filter(x => x >= .1 && x <= .25).length], ['Above 0.25', d.filter(x => x > .25).length]], { of: d.length, color: C.magenta, note: 'mcg/kg/min · ' + n(d.length, 'cases with a dose') }); }, e: 'No noradrenaline doses in this filter' },
       { t: 'Inotrope support at the end', b: f => { const g = f.filter(c => isCrit(c) && c.inotropesEnd); return bars(CI_END.map(l => [l, g.filter(c => c.inotropesEnd === l).length]).filter(x => x[1]), { of: g.length, color: C.teal, note: 'Compared with arrival · ' + n(g.length, 'cases with an answer') }); }, e: 'No answers in this filter' },
