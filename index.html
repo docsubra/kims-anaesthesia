@@ -542,6 +542,13 @@ input, select, textarea { font-family: inherit; font-size: 15px; color: var(--te
   outline: none;
 }
 .dur input:focus { border-color: var(--teal); }
+.tt-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; max-width: 420px; }
+.tt-row label { display: block; font-size: 12.5px; color: var(--text-muted); margin-bottom: 4px; }
+.tt-row .input { width: 100%; min-width: 0; }
+.tt-hint { font-size: 13px; line-height: 1.45; color: var(--teal-dark); margin: 8px 0 2px; min-height: 19px; }
+.tt-hint.warn { color: #9A4B00; font-weight: 600; }
+.chk.tt-unk { border: none; background: transparent; padding: 4px 0; }
+#ttDur { margin-top: 8px; }
 .dur-sep { font-size: 18px; font-weight: 700; color: var(--text-muted); }
 .dur-unit { font-size: 12px; color: var(--text-muted); display: block; text-align: center; margin-top: 4px; }
 
@@ -3147,7 +3154,7 @@ table.data-table {
     <div class="login-logo">⚕</div>
     <div class="login-hospital">KIMS Hospital · Mahadevapura</div>
     <h1>Anaesthesia Department</h1>
-    <p class="sub">Case Registry &amp; Statistics <span style="opacity:0.6;">· v9.8</span></p>
+    <p class="sub">Case Registry &amp; Statistics <span style="opacity:0.6;">· v9.9</span></p>
     <label for="doctorSelect">Select your name</label>
     <select id="doctorSelect">
       <option value="">-- Choose doctor --</option>
@@ -3182,7 +3189,7 @@ table.data-table {
         <span class="nav-brand-icon">⚕</span>
         <div class="nav-brand-text">
           <span class="nav-brand-hospital">KIMS Mahadevapura</span>
-          <span class="nav-brand-name">Anaesthesia Registry <span style="opacity:0.55;font-weight:400;">v9.8</span></span>
+          <span class="nav-brand-name">Anaesthesia Registry <span style="opacity:0.55;font-weight:400;">v9.9</span></span>
         </div>
       </div>
       <button class="nav-btn" data-view="entry">✎ <span class="lbl-long">OT Case</span></button>
@@ -3650,8 +3657,18 @@ table.data-table {
             </div>
 
             <div class="field">
-              <label class="field-label">Duration <span class="req">*</span></label>
-              <div class="dur">
+              <!-- v9.9: clock times; the duration is worked out from them -->
+              <label class="field-label">Time in theatre <span class="req">*</span> <span class="opt">(approximate is fine)</span></label>
+              <div class="tt-row" id="ttClock">
+                <div><label for="f_tin">Wheel-in</label><input type="time" class="input" id="f_tin"></div>
+                <div><label for="f_tout">Wheel-out</label><input type="time" class="input" id="f_tout"></div>
+              </div>
+              <div class="tt-hint" id="ttHint" aria-live="polite"></div>
+              <label class="chk tt-unk">
+                <input type="checkbox" id="f_tunknown"><span class="box"></span>
+                <span class="lbl">Times not known: enter the duration instead</span>
+              </label>
+              <div class="dur hidden" id="ttDur">
                 <div>
                   <input type="number" id="f_dur_h" min="0" max="24" placeholder="00" />
                   <span class="dur-unit">hours</span>
@@ -4614,6 +4631,11 @@ table.data-table {
       <div class="stat-card">
         <div class="stat-label">Est. Hours (month)</div>
         <div class="stat-value" id="oc_stat_hours">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Out-of-hours calls</div>
+        <div class="stat-value" id="oc_stat_ooh">0</div>
+        <div class="stat-sub" id="oc_stat_ooh_sub"></div>
       </div>
     </div>
 
@@ -5904,7 +5926,8 @@ function escapeHtml(s) {
 function escapeAttr(s) { return escapeHtml(s); }
 
 function initForm() {
-  document.getElementById('f_date').value = new Date().toISOString().slice(0,10);
+  document.getElementById('f_date').value = ttToday();
+  ttInit();
 
   // v4.2: greeting banner with live time/date
   if (typeof updateOtWelcomeBanner === 'function') {
@@ -6256,6 +6279,119 @@ function clearGroup(groupName) {
 }
 
 /* ============================================================
+   v9.9 — THEATRE TIMES AND ROUTINE HOURS (Dec 2026)
+   ------------------------------------------------------------
+   theatreTimes holds "22:30 to 01:15", or "Not known". The case
+   date is the day of wheel-in; a wheel-out that is not later than
+   wheel-in is on the next day. Kept as one text so that the Sheet
+   does not turn the times into dates.
+
+   Routine hours are 7:30 am to 5:00 pm, Monday to Saturday.
+   Everything else is out-of-hours, split by the minute:
+   evening (5 to 7 pm), night (7 pm to 7:30 am), and any time on
+   a Sunday or public holiday.
+   ============================================================ */
+const ROUTINE = { from: 7 * 60 + 30, to: 17 * 60, night: 19 * 60 };
+const HOLIDAYS_EVERY_YEAR = ['01-26', '08-15', '10-02'];   // Republic Day, Independence Day, Gandhi Jayanti
+const HOLIDAYS = [];                                       // other holidays, with the year: '2027-03-22'
+const TT_DAY = 1440;
+const ttToday = () => ktLocalIso(new Date()).slice(0, 10);   // the date here, not in UTC
+const ttDayNo = d => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(d || '')); return m ? Date.UTC(+m[1], m[2] - 1, +m[3]) / 86400000 : null; };
+const ttMin = t => { const m = /^(\d{1,2}):(\d{2})/.exec(String(t || '')); return m && +m[1] < 24 && +m[2] < 60 ? +m[1] * 60 + +m[2] : null; };
+const ttClock = m => { m = ((m % TT_DAY) + TT_DAY) % TT_DAY; const h = Math.floor(m / 60); return (h % 12 || 12) + ':' + String(m % 60).padStart(2, '0') + (h < 12 ? ' am' : ' pm'); };
+const ttIsOff = dayNo => { const d = new Date(dayNo * 86400000), s = d.toISOString().slice(0, 10); return d.getUTCDay() === 0 || HOLIDAYS.includes(s) || HOLIDAYS_EVERY_YEAR.includes(s.slice(5)); };
+// [start, end] in minutes on one continuous clock, or null when the times are not recorded
+function ttSpan(c) {
+  const m = /^(\d{1,2}:\d{2}) to (\d{1,2}:\d{2})$/.exec(String(c.theatreTimes || '')), d = ttDayNo(c.date);
+  if (!m || d == null) return null;
+  const a = ttMin(m[1]), b = ttMin(m[2]);
+  if (a == null || b == null || a === b) return null;
+  return [d * TT_DAY + a, d * TT_DAY + b + (b < a ? TT_DAY : 0)];
+}
+// An outside-OT call: time of call plus the usual length for the time-spent range
+function ttCallSpan(e) {
+  const d = ttDayNo(e.date), t = ttMin(e.callTime), len = estimateMinutes(e.timeSpent);
+  return d == null || t == null || !len ? null : [d * TT_DAY + t, d * TT_DAY + t + len];
+}
+// A call counts as out-of-hours by the time it came
+function ttCallIsOoh(e) {
+  const d = ttDayNo(e.date), t = ttMin(e.callTime);
+  return d != null && t != null && (ttIsOff(d) || t < ROUTINE.from || t >= ROUTINE.to);
+}
+// Overlapping cases become one stretch of time
+function ttMerge(spans) {
+  const out = [];
+  spans.slice().sort((a, b) => a[0] - b[0]).forEach(s => {
+    const l = out[out.length - 1];
+    if (l && s[0] <= l[1]) l[1] = Math.max(l[1], s[1]); else out.push(s.slice());
+  });
+  return out;
+}
+// Minutes in each kind of hour
+function ttSplit(spans) {
+  const o = { routine: 0, evening: 0, night: 0, off: 0, ooh: 0, total: 0 };
+  spans.forEach(([a, b]) => {
+    for (let d = Math.floor(a / TT_DAY); d * TT_DAY < b; d++) {
+      const part = (from, to) => Math.max(0, Math.min(b, d * TT_DAY + to) - Math.max(a, d * TT_DAY + from));
+      if (ttIsOff(d)) { o.off += part(0, TT_DAY); continue; }
+      o.night += part(0, ROUTINE.from) + part(ROUTINE.night, TT_DAY);
+      o.routine += part(ROUTINE.from, ROUTINE.to);
+      o.evening += part(ROUTINE.to, ROUTINE.night);
+    }
+  });
+  o.ooh = o.evening + o.night + o.off; o.total = o.ooh + o.routine;
+  return o;
+}
+// Started in routine hours and went past the end of them
+function ttRanPast(c) {
+  const s = ttSpan(c);
+  if (!s) return false;
+  const d = Math.floor(s[0] / TT_DAY), t = s[0] - d * TT_DAY;
+  return !ttIsOff(d) && t >= ROUTINE.from && t < ROUTINE.to && s[1] > d * TT_DAY + ROUTINE.to;
+}
+function ttText(c) {
+  const s = ttSpan(c);
+  return s ? ttClock(s[0]) + ' to ' + ttClock(s[1]) + (Math.floor(s[1] / TT_DAY) > Math.floor(s[0] / TT_DAY) ? ' (next day)' : '') : '';
+}
+
+/* ---------- the form ---------- */
+let ttAccepted = '';
+function ttCollect() {
+  const el = id => document.getElementById(id);
+  if (el('f_tunknown').checked) return { unknown: true, text: 'Not known', min: 0, odd: '' };
+  const date = el('f_date').value, a = el('f_tin').value, b = el('f_tout').value;
+  const text = a && b ? a.slice(0, 5) + ' to ' + b.slice(0, 5) : '', span = ttSpan({ date, theatreTimes: text });
+  if (!span) return { text, min: 0, same: !!a && a === b, odd: '' };
+  const now = new Date(), nowMin = ttDayNo(ttToday()) * TT_DAY + now.getHours() * 60 + now.getMinutes(), min = span[1] - span[0];
+  const odd = min > 12 * 60 ? 'That is ' + formatDuration(min) + ' in theatre.' : span[1] > nowMin + 180 ? 'That wheel-out is still to come. Please check the date of surgery.' : '';
+  return { text, min, span, odd, key: date + text };
+}
+function ttSync() {
+  const el = id => document.getElementById(id), unk = el('f_tunknown').checked, h = el('ttHint');
+  el('ttClock').classList.toggle('hidden', unk);
+  el('ttDur').classList.toggle('hidden', !unk);
+  const t = ttCollect();
+  h.classList.toggle('warn', !!t.odd || !!t.same);
+  if (unk) { h.textContent = ''; return; }
+  if (t.same) { h.textContent = 'Wheel-out is the same as wheel-in.'; return; }
+  if (!t.span) { h.textContent = ''; return; }
+  const day = m => new Date(Math.floor(m / TT_DAY) * 86400000).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
+  const next = Math.floor(t.span[1] / TT_DAY) > Math.floor(t.span[0] / TT_DAY), x = ttSplit([t.span]);
+  h.textContent = (t.odd ? t.odd + ' ' : '') + day(t.span[0]) + ', ' + ttClock(t.span[0]) + ' to ' + (next ? day(t.span[1]) + ', ' : '') + ttClock(t.span[1]) + ' · ' + formatDuration(t.min) +
+    (x.ooh ? ' · ' + (x.routine ? formatDuration(x.ooh) + ' out-of-hours' : 'all out-of-hours') : '');
+}
+// Open the section that holds the times and bring them into view
+function ttShow() {
+  const sec = document.getElementById('ttHint').closest('.accordion');
+  if (!sec.classList.contains('open')) sec.querySelector('.accordion-head').click();
+  setTimeout(() => document.getElementById('ttHint').scrollIntoView({ block: 'center' }), 350);
+}
+function ttInit() {
+  ['f_date', 'f_tin', 'f_tout', 'f_tunknown'].forEach(id => ['input', 'change'].forEach(ev => document.getElementById(id).addEventListener(ev, ttSync)));
+  ttSync();
+}
+
+/* ============================================================
    SUBMIT CASE
    ============================================================ */
 async function submitCase(e) {
@@ -6282,7 +6418,9 @@ async function submitCase(e) {
   const ageDays = age === '' ? null : computeAgeDays(age, ageUnit);
   const durH = parseInt(document.getElementById('f_dur_h').value || '0', 10);
   const durM = parseInt(document.getElementById('f_dur_m').value || '0', 10);
-  const durationMin = durH * 60 + durM;
+  // v9.9: wheel-in and wheel-out give the duration, unless "Times not known" is ticked
+  const tt = ttCollect();
+  const durationMin = tt.unknown ? durH * 60 + durM : tt.min;
 
   const missing = [];
   if (!date) missing.push('Date');
@@ -6290,7 +6428,7 @@ async function submitCase(e) {
   if (!location) missing.push('Location');
   if (!ee) missing.push('Elective/Emergency');
   if (!atype) missing.push('Anaesthesia Type');
-  if (durationMin <= 0) missing.push('Duration');
+  if (durationMin <= 0) missing.push(tt.unknown ? 'Duration' : tt.same ? 'Wheel-out (it is the same as wheel-in)' : 'Wheel-in and wheel-out times');
   // v9.1: pre-op Hb — a value or "Not done"
   const hb = hbCollect();
   if (hb.missing) missing.push('Pre-op Hb (value or Not done)');
@@ -6303,9 +6441,17 @@ async function submitCase(e) {
     if (!basics.classList.contains('open')) basics.querySelector('.accordion-head').click();
     if (hb.missing) hbShowProblem('Enter the Hb, or tap Not done', missing.length === 1);
     if (a1cMiss) a1cShowProblem(missing.length === 1);
+    if (durationMin <= 0 && missing.length === 1) ttShow();   // v9.9
     return;
   }
   if (hb.error) { showToast(hb.error, true); hbShowProblem(hb.error, true); return; }
+  // v9.9: an unusual time is asked about once; pressing Save again accepts it
+  if (tt.odd && ttAccepted !== tt.key) {
+    ttAccepted = tt.key;
+    showToast(tt.odd + ' If it is right, press Save again.', true);
+    ttShow();
+    return;
+  }
 
   const addons = Array.from(document.querySelectorAll('[data-addon]:checked')).map(c => c.getAttribute('data-addon'));
   const airway = Array.from(document.querySelectorAll('[data-cat="airway"]:checked')).map(c => c.value);
@@ -6479,7 +6625,7 @@ async function submitCase(e) {
     patientAge: age === '' || age == null ? null : parseFloat(age),
     ageUnit, ageDays,
     comorbidities, comorbidityOther, comorbidityCount: comorbidities.length,
-    patientSex: sex, durationMin, airway, olv, blocks, blockGuidance,
+    patientSex: sex, durationMin, theatreTimes: tt.text, airway, olv, blocks, blockGuidance,
     lines, otherSpecial, complications, notes,
     // v2 fields
     gaTechnique, sedationDepth, blockDetails,
@@ -6506,7 +6652,7 @@ async function submitCase(e) {
     drugErrorHarm, drugErrorReported, drugErrorNarrative,
     // v7 quality indicators
     qualityFlags, qualityFlagCount: qualityFlags.length, reflectiveNote,
-    registryVersion: 'v9.8',
+    registryVersion: 'v9.9',
     createdAt: new Date().toISOString()
   };
 
@@ -6558,8 +6704,9 @@ async function submitCase(e) {
 
 function resetForm() {
   document.getElementById('caseForm').reset();
-  document.getElementById('f_date').value = new Date().toISOString().slice(0,10);
+  document.getElementById('f_date').value = ttToday();
   document.getElementById('f_doctor').value = currentUser.name;
+  ttAccepted = ''; ttSync();   // v9.9
   // v3: include all groups
   ['ee','atype','asa','sex','gatech','seddepth','approach','patientFrom',
    'spinalNeedle','epiduralLevel','epiduralLor','cseTechnique','macType','macLevel'
@@ -6738,8 +6885,7 @@ async function apiListOnCall() {
 
 // --- Initialize on-call form ---
 function initOnCallForm() {
-  const today = new Date().toISOString().slice(0,10);
-  document.getElementById('oc_date').value = today;
+  document.getElementById('oc_date').value = ttToday();
 
   // v4.1: greeting banner with live time/date
   updateOnCallWelcomeBanner();
@@ -7062,7 +7208,7 @@ async function submitOnCall(e) {
 
 function resetOnCallForm() {
   document.getElementById('oncallForm').reset();
-  document.getElementById('oc_date').value = new Date().toISOString().slice(0,10);
+  document.getElementById('oc_date').value = ttToday();
   document.getElementById('oc_doctor').value = currentUser.name;
   ['oc_callType','oc_sex','oc_urgency','oc_band','oc_senior','oc_timeSpent','oc_outcome'].forEach(g => {
     document.querySelectorAll(`[data-group="${g}"] button`).forEach(b => b.classList.remove('on'));
@@ -7233,6 +7379,11 @@ function renderOnCallSummary() {
   const monthEntries = filteredOnCallEntries.filter(e => (e.date || '').startsWith(thisMonth));
   const totalMinutes = monthEntries.reduce((sum, e) => sum + estimateMinutes(e.timeSpent), 0);
   document.getElementById('oc_stat_hours').textContent = (totalMinutes / 60).toFixed(1);
+
+  // v9.9: outside 7:30 am to 5 pm Mon–Sat, all calls in the filter
+  const ooh = ttSplit(filteredOnCallEntries.map(ttCallSpan).filter(Boolean)).ooh;
+  document.getElementById('oc_stat_ooh').textContent = filteredOnCallEntries.filter(ttCallIsOoh).length;
+  document.getElementById('oc_stat_ooh_sub').textContent = 'of ' + filteredOnCallEntries.length + ' · about ' + Math.round(ooh / 60) + ' h';
 }
 
 function estimateMinutes(band) {
@@ -8360,6 +8511,7 @@ function openCaseModal(id) {
     <div class="detail-row"><div class="k">Anaesthesia</div><div class="v">${escapeHtml(c.anaesthesiaType)}${c.addons && c.addons.length ? ' + ' + c.addons.map(escapeHtml).join(', ') : ''}</div></div>
     <div class="detail-row"><div class="k">E/E</div><div class="v">${escapeHtml(c.electiveEmergency)}</div></div>
     <div class="detail-row"><div class="k">Duration</div><div class="v">${formatDuration(c.durationMin)}</div></div>
+    ${ttText(c) ? `<div class="detail-row"><div class="k">In theatre</div><div class="v">${ttText(c)}${(x => x ? ' · ' + formatDuration(x) + ' out-of-hours' : '')(ttSplit([ttSpan(c)]).ooh)}</div></div>` : ''}
     ${renderCaseDetailHtml(c)}
   `;
   document.getElementById('caseModal').classList.add('show');
@@ -8388,7 +8540,9 @@ function exportCsv() {
     // v9.1 — appended last
     'PreOpHb','PreOpHbNotDone',
     // v9.6 — appended last
-    'AnaemiaGrade','HbA1cCategory','HbA1cNotDone'
+    'AnaemiaGrade','HbA1cCategory','HbA1cNotDone',
+    // v9.9 — appended last
+    'WheelIn','WheelOut','RoutineMin','EveningMin','NightMin','SundayHolidayMin'
   ];
   const fmtJson = (obj) => obj ? Object.entries(obj).filter(([,v]) => v != null && v !== '').map(([k,v]) => k + ':' + v).join('; ') : '';
   const rows = filteredCases.map(c => [
@@ -8426,7 +8580,8 @@ function exportCsv() {
     c.clavienDindo || '', c.complicationSeverity || '', c.postopDispo || '',
     ...ktCsvValues(c),
     c.preOpHb == null ? '' : c.preOpHb, c.preOpHbNotDone || '',
-    D2.hbGrade(c) || '', D2.a1cCat(c) || '', c.hba1cNotDone || ''
+    D2.hbGrade(c) || '', D2.a1cCat(c) || '', c.hba1cNotDone || '',
+    ...(s => { if (!s) return ['', '', '', '', '', '']; const x = ttSplit([s]); return c.theatreTimes.split(' to ').concat(x.routine, x.evening, x.night, x.off); })(ttSpan(c))
   ]);
 
   const esc = v => {
@@ -10485,6 +10640,9 @@ const D2 = (() => {
   const comps = c => uniq((c.complications || [])
     .filter(x => !(x in QI_LEGACY_MAP) && !/^other:\s*none\.?$/i.test(x))
     .map(x => DA_RX.test(x) ? 'Unanticipated difficult airway' : /^other/i.test(x) ? 'Other (described in the case)' : x));
+  // v9.9: minutes → hours to one decimal place
+  const h1 = m => Math.round(m / 6) / 10, hrText = v => num(Math.round(v * 10) / 10) + ' h';
+  const NO_TIMES = 'Wheel-in and wheel-out times are recorded since v9.9';
   const lagDays = c => {
     const t = v9EnteredAt(c), d = ktDateOnly(c.date);
     return t && d ? Math.round((new Date(t.getFullYear(), t.getMonth(), t.getDate()) - new Date(d.getFullYear(), d.getMonth(), d.getDate())) / DAY) : null;
@@ -10605,6 +10763,24 @@ const D2 = (() => {
           return { type: 'sh', labels: e.map(x => shortDoc(x[0])), series: [{ label: 'As first', data: e.map(x => Math.round(x[1][0])), color: C.teal }, { label: 'As second', data: e.map(x => Math.round(x[1][1])), color: C.blue }] }; } },
       { t: 'How soon cases are entered', b: f => { const l = f.map(lagDays).filter(x => x != null); const bins = [['Same day', 0, 0], ['Next day', 1, 1], ['2–3 days', 2, 3], ['4–7 days', 4, 7], ['Over 7 days', 8, 1e9]];
           return cols(bins.map(b => b[0]), bins.map(b => l.filter(x => Math.max(0, x) >= b[1] && Math.max(0, x) <= b[2]).length), { of: l.length, note: 'Date of surgery to date of entry' }); } }
+    ] },
+
+    // v9.9: only cases with a wheel-in and wheel-out time. Each case counts once, except in the chart by anaesthetist
+    { id: 'hours', icon: '🌙', title: 'Out-of-hours work', charts: [
+      { t: 'Theatre hours per month', b: f => { const ms = months(), g = f.filter(ttSpan), x = ms.map(m => ttSplit(inMonth(g, m).map(ttSpan)));
+          return { type: 'sv', fmt: hrText, labels: ms.map(m => m.label), series: [{ label: 'Routine hours', data: x.map(y => h1(y.routine)), color: C.teal }, { label: 'Out-of-hours', data: x.map(y => h1(y.ooh)), color: C.amber }],
+            note: 'Routine is 7:30 am to 5 pm, Monday to Saturday · ' + n(g.length, 'cases with times') + ' · * to date' }; }, e: NO_TIMES },
+      { t: 'When the out-of-hours work falls', b: f => { const x = ttSplit(f.map(ttSpan).filter(Boolean));
+          return bars([['Evening, 5 to 7 pm', h1(x.evening)], ['Night, 7 pm to 7:30 am', h1(x.night)], ['Sunday or holiday', h1(x.off)]], { fmt: v => hrText(v) + ' · ' + (pc(v * 60, x.ooh) || 0) + '%', color: C.amber, note: 'Share of all out-of-hours time' }); }, e: 'No out-of-hours work with times in this filter' },
+      { t: 'Out-of-hours by anaesthetist', b: f => { const m = {}; f.forEach(c => { const s = ttSpan(c); if (s) uniq([c.doctor, c.secondAnaesthetist]).filter(Boolean).forEach(d => (m[d] = m[d] || []).push(s)); });
+          const e = Object.entries(m).map(([d, s]) => [d, ttSplit(ttMerge(s))]).filter(x => x[1].ooh).sort((a, b) => b[1].ooh - a[1].ooh);
+          return { type: 'sh', fmt: hrText, labels: e.map(x => shortDoc(x[0])), series: [['Evening', 'evening', C.teal], ['Night', 'night', C.blue], ['Sunday or holiday', 'off', C.amber]].map(([l, k, color]) => ({ label: l, color, data: e.map(x => h1(x[1][k])) })),
+            note: 'Hours as first or second. A shared case counts for both; overlapping cases count once' }; }, e: 'No out-of-hours work with times in this filter' },
+      { t: 'Out-of-hours: elective and emergency', b: f => { const x = k => h1(ttSplit(f.filter(c => c.electiveEmergency === k).map(ttSpan).filter(Boolean)).ooh);
+          return bars([['Elective', x('Elective')], ['Emergency', x('Emergency')]], { fmt: hrText, color: C.amber, note: 'Out-of-hours theatre time' }); }, e: 'No out-of-hours work with times in this filter' },
+      { t: 'Cases that ran past 5 pm, by specialty', b: f => { const g = f.filter(ttRanPast); return bars(rank(tally(g, c => c.specialty)), { of: g.length, color: C.amber, note: 'Started in routine hours, Monday to Saturday · ' + n(g.length, g.length === 1 ? 'case' : 'cases') }); }, e: 'None with times in this filter' },
+      { t: 'Wheel-in, by time of day', b: f => { const g = f.filter(ttSpan), k = [0, 3, 6, 9, 12, 15, 18, 21], lab = h => (h % 12 || 12) + (h < 12 ? ' am' : ' pm');
+          return cols(k.map(h => lab(h) + '–' + lab((h + 3) % 24)), k.map(h => g.filter(c => { const t = ttSpan(c)[0] % TT_DAY / 60; return t >= h && t < h + 3; }).length), { color: C.blue, note: n(g.length, 'cases with times') }); }, e: NO_TIMES }
     ] },
 
     { id: 'patients', icon: '🧑‍⚕️', title: 'Patient profile and case mix', charts: [
@@ -10985,11 +11161,16 @@ const D2 = (() => {
     const med = v9Median(f.map(c => Number(c.durationMin)).filter(x => x > 0));
     const dates = f.map(c => c.date).filter(Boolean).sort();
     const small = '<span class="stat-suffix">';
+    const tm = f.filter(ttSpan), tx = ttSplit(tm.map(ttSpan)), hv = m => tm.length ? num(h1(m)) + small + ' h</span>' : '—', past = tm.filter(ttRanPast).length;
     // The same card can appear in more than one tab
     const K = {
       total: ['Total cases', num(N), dates.length ? 'since ' + formatDate(dates[0]) : '', 'navy'],
       month: ['This month', num(mon.length), 'to date'],
       hours: ['Hours this month', num(Math.round(sum(mon, c => Number(c.durationMin) || 0) / 60)), 'to date'],
+      ooh: ['Out-of-hours', hv(tx.ooh), tm.length ? pc(tx.ooh, tx.total) + '% of ' + hrText(h1(tx.total)) : 'times since v9.9'],
+      oohE: ['Evening', hv(tx.evening), '5 to 7 pm'], oohN: ['Night', hv(tx.night), '7 pm to 7:30 am'], oohS: ['Sundays and holidays', hv(tx.off), 'any time of day'],
+      past: ['Ran past 5 pm', tm.length ? num(past) : '—', 'Monday to Saturday'],
+      tms: ['Cases with times', num(tm.length), 'of ' + num(f.filter(c => atLeast(c, 9, 9)).length) + ' since v9.9'],
       emer: ['Emergency share', ...share(f.filter(c => c.electiveEmergency === 'Emergency').length, N)],
       med: ['Median duration', med == null ? '—' : ktFmtMin(med), 'per case'],
       same: ['Entered same day', ...share(lag.filter(x => x <= 0).length, lag.length)],
@@ -11014,7 +11195,7 @@ const D2 = (() => {
       rob: ['Robotic cases', num(f.filter(c => c.surgicalApproach === 'Robotic').length), 'recorded'],
       kt: ['Kidney transplants', num(f.filter(ktIsImplant).length), 'recipients', 'navy']
     };
-    const WHERE = { overview: 'total month hours emer reg kt hb an a1c unc comp aud', activity: 'month hours med emer same rob', patients: 'cmb old kids an unc rob',
+    const WHERE = { overview: 'total month hours emer reg kt hb an a1c unc comp aud', activity: 'month hours med emer same rob', hours: 'ooh oohE oohN oohS past tms', patients: 'cmb old kids an unc rob',
       technique: 'tiva bis reg', regional: 'reg blk sp1', monitoring: 'bis lines tf', safety: 'comp crit icu' };
     Object.entries(WHERE).forEach(([id, ks]) => { document.getElementById('cards_' + id).innerHTML = ks.split(' ').map(k => K[k]).map(([l, v, s, cls]) =>
       `<div class="stat-card ${cls || ''}"><div class="stat-label">${escapeHtml(l)}</div><div class="stat-value">${v}</div><div class="stat-sub">${escapeHtml(s || '')}</div></div>`).join(''); });
@@ -11034,7 +11215,7 @@ const D2 = (() => {
       ['Procedure name', any, has('procedure')], ['ASA grade', any, has('asaGrade')], ['Age', any, c => c.patientAge != null && c.patientAge !== ''], ['Sex', any, has('patientSex')],
       ['Patient came from', any, has('patientFrom')], ['Surgical approach (surgical specialties)', c => SURGICAL_SPECIALTIES.includes(c.specialty), has('surgicalApproach')],
       ['Pre-op Hb or “Not done” (v9.1 on)', hbAsked, c => c.preOpHb != null || c.preOpHbNotDone === 'Yes'],
-      ['Post-op disposition (v9 on)', isV9, has('postopDispo')],
+      ['Post-op disposition (v9 on)', isV9, has('postopDispo')], ['Wheel-in and wheel-out times (v9.9 on)', c => atLeast(c, 9, 9), c => !!ttSpan(c)],
       ['Technique'],
       ['GA technique (GA cases)', isGa, c => !!gaTech(c)], ['Sedation depth (sedation / MAC)', c => c.anaesthesiaType === 'Sedation/MAC', c => macLevel(c) !== 'Not recorded'],
       ['Spinal: attempts', isSpinal, sub('spinalDetails', 'attempts')], ['Spinal: needle', isSpinal, sub('spinalDetails', 'needleType')],
@@ -11203,6 +11384,15 @@ const D2 = (() => {
           ${card('What I was called for', 'Activity', list(cnt('specificActivity'), calls.length) + '<div class="md-sub">Where</div>' + list(cnt('location'), calls.length), '#1565C0')}
           ${card('When, and my latest calls', 'Time of day', list(cnt('timeOfDayBand', bands), calls.length) + '<div class="md-sub">Latest calls</div>' + recent + '<button type="button" class="chart-more" data-oc="list">See all my outside-OT entries</button>', '#B45309')}
         </div>`);
+    // v9.9: my out-of-hours time. Overlapping cases count once; outside-OT calls are an estimate and stay separate
+    const tMine = f.filter(ttSpan), tX = ttSplit(ttMerge(tMine.map(ttSpan))), tPast = tMine.filter(ttRanPast).length;
+    const cOoh = calls.filter(ttCallIsOoh).length, cMin = ttSplit(calls.map(ttCallSpan).filter(Boolean)).ooh;
+    const oohHtml = `<h2 class="md-sec" id="mdHours">🌙 My out-of-hours work</h2>
+      <div class="md-note">Outside 7:30 am to 5 pm, Monday to Saturday. Sundays and public holidays count in full.</div>` + (tMine.length
+      ? `<div class="md-figs">${[['Out-of-hours', hrText(h1(tX.ooh))], ['Evening, 5–7 pm', hrText(h1(tX.evening))], ['Night, 7 pm–7:30 am', hrText(h1(tX.night))], ['Sunday or holiday', hrText(h1(tX.off))], ['Routine hours', hrText(h1(tX.routine))], ['Cases past 5 pm', num(tPast)]].map(([l, v]) => `<div><b>${v}</b>${l}</div>`).join('')}</div>
+        <div class="md-note" style="margin-top:8px;">Theatre time in ${num(tMine.length)} of my ${num(N)} cases, the ones with wheel-in and wheel-out times. Overlapping cases count once.</div>`
+      : '<div class="md-note md-oc-none">Theatre hours will appear here once your cases have wheel-in and wheel-out times.</div>') +
+      (cOoh ? `<div class="md-note">Also ${num(cOoh)} out-of-hours outside-OT ${cOoh === 1 ? 'call' : 'calls'}, about ${cMin >= 60 ? hrText(h1(cMin)) : cMin + ' min'} (an estimate from the time-spent range).</div>` : '');
     const ever = everMine.map(c => c.date).concat(allCalls.map(e => e.date)).filter(Boolean).sort();
 
     const none = '<div class="md-row">No cases in this period.</div>';
@@ -11217,6 +11407,7 @@ const D2 = (() => {
         ${card('My case mix', 'Top specialties', N ? list(top(tally(f, c => c.specialty)), N) + `<div class="md-sub">ASA grade</div>` + list(asaE, asaN) : none, '#7B1FA2')}
         ${card('My techniques', 'Main technique', N ? list(rank(tally(f, grp)), N) + `<div class="md-sub">Most frequent nerve blocks</div>` + (blocks.length ? list(top(blocks.reduce((m, b) => (m[b] = (m[b] || 0) + 1, m), {})), blocks.length) : '<div class="md-row">None in this period.</div>') : none, '#B45309')}
       </div>
+      ${oohHtml}
       ${ocHtml}
       ${supHtml}
       ${depHtml}
