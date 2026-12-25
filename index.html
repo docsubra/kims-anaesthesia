@@ -2994,6 +2994,10 @@ table.data-table {
 .cmp-bar { height: 8px; border-radius: 999px; background: #ECEFF1; overflow: hidden; }
 .cmp-bar > div { height: 100%; border-radius: 999px; }
 /* v9.2: dashboard sections */
+/* v9.9: seventh card on the Outside OT dashboard */
+#view-oncalldash .stat-card:nth-of-type(7) { background: linear-gradient(135deg, #3949AB 0%, #1A237E 100%); color: white; }
+#view-oncalldash .stat-card .stat-sub { font-size: 11.5px; color: rgba(255,255,255,0.92); margin-top: 4px; }
+@media (min-width: 900px) { #view-oncalldash .summary-grid { grid-template-columns: repeat(7, minmax(0, 1fr)); } }
 #view-dashboard .stat-card .stat-sub { font-size: 11.5px; color: rgba(255,255,255,0.88); margin-top: 4px; min-height: 15px; }
 #view-dashboard .stat-card .stat-suffix { color: rgba(255,255,255,0.85); }
 .dash-jump { position: sticky; top: 56px; z-index: 50; display: flex; gap: 6px; overflow-x: auto; padding: 8px 0; margin-bottom: 10px;
